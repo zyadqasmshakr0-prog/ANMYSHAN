@@ -88,11 +88,22 @@ public class MainActivity extends Activity {
                 }
                 filePathCallback = filePathCb;
                 try {
-                    Intent intent = params.createIntent();
-                    startActivityForResult(intent, FILE_CHOOSER_REQUEST_CODE);
+                    Intent pickIntent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+                    pickIntent.setType("image/*");
+                    Intent contentIntent = new Intent(Intent.ACTION_GET_CONTENT);
+                    contentIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                    contentIntent.setType("*/*");
+                    Intent chooser = Intent.createChooser(contentIntent, "اختر من الاستوديو أو الملفات");
+                    chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{pickIntent});
+                    startActivityForResult(chooser, FILE_CHOOSER_REQUEST_CODE);
                 } catch (Exception e) {
-                    filePathCallback = null;
-                    return false;
+                    try {
+                        Intent fallback = params.createIntent();
+                        startActivityForResult(fallback, FILE_CHOOSER_REQUEST_CODE);
+                    } catch (Exception ex) {
+                        filePathCallback = null;
+                        return false;
+                    }
                 }
                 return true;
             }
@@ -121,6 +132,8 @@ public class MainActivity extends Activity {
                 String dataString = data.getDataString();
                 if (dataString != null) {
                     results = new Uri[]{Uri.parse(dataString)};
+                } else if (data.getData() != null) {
+                    results = new Uri[]{data.getData()};
                 }
             }
             filePathCallback.onReceiveValue(results);

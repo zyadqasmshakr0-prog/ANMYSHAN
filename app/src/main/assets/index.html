@@ -556,12 +556,26 @@
           <!-- Section 4: الطقس السينمائي + صور الخلفيات والخرائط الجاهزة أو من الجهاز -->
           <div class="p-2.5 rounded-xl bg-slate-900/90 border flex flex-col gap-2">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <span class="text-[11px] font-black text-cyan-300">🗺️🖼️ 4. صور خلفيات وخرائط جاهزة والطقس:</span>
-              <div class="flex items-center gap-1">
-                <button id="btnPickCustomBg" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-purple-500/25 text-purple-300 text-[10px] font-black">📁 صورة من جهازك</button>
+              <span class="text-[11px] font-black text-cyan-300">🗺️🖼️ 4. إضافة صورة كعالم جاهز (من الاستوديو / الملفات) والطقس:</span>
+              <div class="flex flex-wrap items-center gap-1">
+                <button id="btnPickCustomBg" type="button" class="touch-btn px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-[11px] font-black shadow">🖼️ إضافة صورة كعالم جاهز (الاستوديو / الملفات)</button>
+                <button id="btnOpenExternalCharImporterQuick" type="button" class="touch-btn px-2.5 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-300 text-[10px] font-black">🧍‍♂️ استيراد شخصية من خارج التطبيق</button>
                 <button id="btnClearCustomBg" type="button" class="touch-btn px-2 py-1 rounded-lg bg-rose-500/25 text-rose-300 text-[10px] font-black">🔄 افتراضي</button>
               </div>
               <input id="customBgFileInput" type="file" accept="image/*" class="hidden">
+            </div>
+            <div id="customWorldImageControlsBox" class="p-2 rounded-lg bg-slate-950/90 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 text-[10px]">
+              <label class="flex items-center gap-1.5 text-emerald-300 font-bold cursor-pointer">
+                <input id="customWorldPureModeToggle" type="checkbox" checked class="accent-emerald-500">
+                <span>جعل الصورة عالماً جاهزاً كاملاً (إخفاء مباني وأشجار التطبيق فوق الصورة)</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <span class="text-slate-400 font-bold">امتداد صورة العالم:</span>
+                <select id="customWorldSpanModeSelect" class="bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-[10px] text-cyan-300 font-bold">
+                  <option value="panoramic_world" selected>🌍 عالم ممتد يتحرك مع الكاميرا على طول المرحلة</option>
+                  <option value="fixed_screen">📺 ملء شاشة الكاميرا بالكامل</option>
+                </select>
+              </div>
             </div>
             <!-- معرض الخرائط وصور الخلفيات الجاهزة بضغطة زر -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -645,7 +659,7 @@
                 <option value="bg_temple_sunset">⛩️ صورة خلفية جاهزة: معبد القتال</option>
                 <option value="bg_desert_canyon">🏜️ صورة خلفية جاهزة: وادي الصحراء</option>
                 <option value="bg_cyber_neon">🌃 صورة خلفية جاهزة: مدينة النيون</option>
-                <option value="bg_custom_upload">📁 رفع صورة خلفية أو خريطة من جهازك...</option>
+                <option value="bg_custom_upload">🖼️ إضافة صورة كعالم جاهز من الاستوديو / الملفات...</option>
               </select>
               <button id="btnSpeedToggle" type="button" class="touch-btn px-2 py-1 rounded-xl bg-slate-800 text-amber-300 text-[11px] font-black" title="تغيير سرعة العرض (التصوير البطيء Slow Motion أو السريع)">⚡ 1x</button>
             </div>
@@ -1146,28 +1160,130 @@
       </div>
     </section>
 
-    <!-- ==================== TAB: اضافه شخصيه جاهزه (مفعلة بالكامل!) ==================== -->
+    <!-- ==================== TAB: اضافه شخصيه جاهزه من خارج التطبيق + صورة كعالم جاهز من الاستوديو والملفات ==================== -->
     <section id="viewReadyChar" class="hidden flex-col gap-4">
-      <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4 border-2 border-emerald-500/40">
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4 border-2 border-emerald-500/50">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-xl">✨</div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-xl">📁</div>
             <div>
-              <h2 class="text-sm sm:text-lg font-black text-emerald-300">مكتبة إضافة واستعمال الشخصيات الجاهزة (25 شخصية جاهزة)</h2>
-              <p class="text-[11px] text-slate-300">اختر أي شخصية جاهزة (ستيك مان بملامح الوجه، مقاتلي الأنمي، أطوار الظل، أو الوحوش) لاستعمالها فوراً أو إضافتها للمشهد:</p>
+              <h2 class="text-sm sm:text-lg font-black text-emerald-300">إضافة شخصية جاهزة من خارج التطبيق + صورة كعالم جاهز (من الاستوديو / الملفات)</h2>
+              <p class="text-[11px] text-slate-300">استورد أي شخصية من جهازك (صورة PNG / شفاف / استوديو) لتتحرك وتتعارك وتنبطح في المشهد، أو أضف صورة من الاستوديو كعالم جاهز كامل:</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <label class="text-xs font-black text-amber-300">تطبيق على:</label>
-            <select id="readyCharTargetSlotSelect" class="bg-slate-900 border border-emerald-500/50 rounded-xl px-3 py-1.5 text-xs font-black text-cyan-300"></select>
             <button id="btnBackFromReadyChar" type="button" class="touch-btn px-4 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black text-xs">
               🎬 العودة للمسرح
             </button>
           </div>
         </div>
 
-        <!-- شبكة بطاقات الشخصيات الجاهزة مع معاينة حية وزر "استعمال" وزر "إضافة كشخصية جديدة" -->
-        <div id="readyCharactersStoreGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+        <!-- القسم الأول (الأساسي): استيراد شخصية جاهزة من خارج التطبيق (الاستوديو / الملفات) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-slate-900/95 border-2 border-amber-500/40 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-black text-amber-300">🧍‍♂️📁 1. إضافة شخصية جاهزة من خارج التطبيق (الاستوديو / الملفات)</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-black">من جهازك</span>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              اختر صورة أي شخصية من الاستوديو أو الملفات في هاتفك، وسيقوم التطبيق تلقائياً بتفريغ خلفيتها وتحريكها في المشهد (تمشي، تركض، تضرب، تطير، تشحن هالة، تطلق شعاع، وتنبطح على الأرض عند الموت!).
+            </p>
+
+            <input id="externalReadyCharFileInput" type="file" accept="image/*" class="hidden">
+            <button id="btnPickExternalReadyCharFile" type="button" class="touch-btn w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2">
+              <span>📁🖼️ اختيار صورة شخصية من الاستوديو / الملفات</span>
+            </button>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-300 mb-1">تطبيق على الشخصية:</label>
+                <select id="readyCharTargetSlotSelect" class="w-full bg-slate-950 border border-emerald-500/50 rounded-xl px-3 py-1.5 text-xs font-black text-cyan-300"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-300 mb-1">اسم الشخصية في الوصف (اختياري):</label>
+                <input id="externalReadyCharNameInput" type="text" placeholder="مثال: علي أو عمر أو محمد..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-white">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+              <label class="flex items-center gap-2 text-[11px] font-bold text-emerald-300 cursor-pointer">
+                <input id="externalReadyCharAutoCutout" type="checkbox" checked class="accent-emerald-500">
+                <span>🪄 إزالة خلفية صورة الشخصية تلقائياً</span>
+              </label>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] text-slate-400 font-bold">دقة التفريغ:</span>
+                <input id="externalReadyCharCutoutTol" type="range" min="10" max="85" value="38" class="w-full">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">طريقة تركيب وتحريك الشخصية المستوردة:</label>
+                <select id="externalReadyCharRenderMode" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-cyan-300">
+                  <option value="full_sprite" selected>🧍‍♂️ شخصية كاملة من الصورة (تتحرك وتضرب وتطير وتنبطح بالكامل)</option>
+                  <option value="head_avatar">🙂 تركيب الصورة كرأس/وجه فوق جسم المقاتل المتحرك</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- معاينة الشخصية المستوردة من الجهاز وأزرار الاعتماد -->
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-center gap-3">
+              <canvas id="externalReadyCharPreviewCanvas" width="150" height="150" class="rounded-xl bg-slate-900 border border-slate-700 shrink-0"></canvas>
+              <div class="flex flex-col gap-2 w-full">
+                <div id="externalReadyCharStatusText" class="text-[11px] font-bold text-amber-300">لم يتم اختيار صورة شخصية من الجهاز بعد — اضغط الزر أعلاه لاختيار صورة من الاستوديو أو الملفات.</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  <button id="btnApplyExternalCharToSlot" type="button" class="touch-btn py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-black">✅ استعمال للشخصية المختارة</button>
+                  <button id="btnAddExternalCharAsNewSlot" type="button" class="touch-btn py-2 px-3 rounded-xl bg-blue-600 text-white text-xs font-black">➕ إضافة كشخصية جديدة للمشهد</button>
+                </div>
+                <button id="btnClearExternalCharFromSlot" type="button" class="touch-btn py-1.5 px-3 rounded-xl bg-rose-600/30 border border-rose-500/40 text-rose-300 text-[11px] font-bold">🗑️ إزالة الصورة الخارجية واستعادة الشكل الأصلي</button>
+              </div>
+            </div>
+
+            <!-- قائمة الشخصيات المستوردة من الجهاز في هذه الجلسة -->
+            <div>
+              <div class="text-[11px] font-black text-slate-300 mb-1.5">📂 شخصياتك المستوردة من الاستوديو / الملفات:</div>
+              <div id="savedExternalCharsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            </div>
+          </div>
+
+          <!-- القسم الثاني: إضافة صورة كعالم جاهز من الاستوديو / الملفات -->
+          <div class="p-4 rounded-2xl bg-slate-900/95 border-2 border-cyan-500/40 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-black text-cyan-300">🌍🖼️ 2. إضافة صورة كعالم جاهز من الاستوديو / الملفات</span>
+              <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-black">عالم جاهز كامل</span>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              اختر أي صورة خلفية أو خريطة من الاستوديو أو الملفات في جهازك لتصبح هي العالم الجاهز الكامل للمشهد (مع دعم تحطم الأرض وخروج الدم والانبطاح فوق أرضية الصورة مباشرة!).
+            </p>
+
+            <button id="btnPickWorldFromStudioTab" type="button" class="touch-btn w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2">
+              <span>🌍📁 اختيار صورة كعالم جاهز من الاستوديو / الملفات</span>
+            </button>
+
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col gap-2.5">
+              <div id="customWorldPreviewInfo" class="text-[11px] font-bold text-cyan-300">العالم الحالي: عالم الاستوديو التلقائي (اضغط الزر أعلاه لاختيار صورة عالم جاهز من جهازك).</div>
+              <div id="savedCustomWorldsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+              <button id="btnResetWorldFromReadyTab" type="button" class="touch-btn py-1.5 px-3 rounded-xl bg-rose-600/25 border border-rose-500/40 text-rose-300 text-[11px] font-bold">🔄 إلغاء صورة العالم المخصصة والعودة للعالم الافتراضي</button>
+            </div>
+
+            <div class="border-t border-slate-800 pt-2">
+              <div class="text-[11px] font-black text-emerald-300 mb-1.5">🗺️ أو اختر عالماً جاهزاً مدمجاً بنقرة واحدة:</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                <button type="button" data-ready-map="forest" class="ready-map-btn touch-btn py-1.5 px-2 rounded-lg bg-emerald-600/25 text-emerald-300 border text-[10px] font-black">🌲 خريطة الغابة</button>
+                <button type="button" data-ready-map="city" class="ready-map-btn touch-btn py-1.5 px-2 rounded-lg bg-blue-600/25 text-blue-300 border text-[10px] font-black">🏙️ خريطة المدينة</button>
+                <button type="button" data-ready-map="shadow_city" class="ready-map-btn touch-btn py-1.5 px-2 rounded-lg bg-slate-800 text-slate-200 border text-[10px] font-black">🌑 مدينة الظلام</button>
+                <button type="button" data-ready-map="volcano" class="ready-map-btn touch-btn py-1.5 px-2 rounded-lg bg-rose-600/25 text-rose-300 border text-[10px] font-black">🌋 بركان الحمم</button>
+                <button type="button" data-ready-map="mountain" class="ready-map-btn touch-btn py-1.5 px-2 rounded-lg bg-cyan-500/20 text-cyan-300 border text-[10px] font-black">🏔️ الجبال والشلال</button>
+                <button type="button" data-ready-bg="temple_sunset" class="ready-bg-img-btn touch-btn py-1.5 px-2 rounded-lg bg-amber-500/25 text-amber-300 border text-[10px] font-black">⛩️ معبد القتال</button>
+                <button type="button" data-ready-bg="desert_canyon" class="ready-bg-img-btn touch-btn py-1.5 px-2 rounded-lg bg-orange-500/25 text-orange-300 border text-[10px] font-black">🏜️ وادي الصحراء</button>
+                <button type="button" data-ready-bg="cyber_neon" class="ready-bg-img-btn touch-btn py-1.5 px-2 rounded-lg bg-purple-500/25 text-purple-300 border text-[10px] font-black">🌃 مدينة النيون</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- القسم الثالث: الشخصيات المدمجة الإضافية (25 شخصية) -->
+        <div class="border-t border-slate-800 pt-3">
+          <div class="text-xs font-black text-emerald-300 mb-2">✨ أو اختر من الشخصيات المدمجة داخل التطبيق (25 شخصية):</div>
+          <div id="readyCharactersStoreGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+        </div>
       </div>
     </section>
 
@@ -2947,10 +3063,15 @@
       for (let i = 0; i < rawClausesInit.length; i++) {
         const curC = rawClausesInit[i];
         const prevC = rawClauses.length > 0 ? rawClauses[rawClauses.length - 1] : '';
-        const prevIsStrike = /ركل|يركل|تركل|لكم|يلكم|تلكم|ضرب|يضرب|تضرب|قاضي[ةه]|يطيح|هاجم|يهاجم/.test(prevC);
+        const prevIsStrike = /ركل|يركل|تركل|لكم|يلكم|تلكم|ضرب|يضرب|تضرب|قاضي[ةه]|يطيح|هاجم|يهاجم|شعاع|إشعاع|اشعاع|ليزر|يطلق|تطلق|أطلق|اطلق|يقذف|يرمي|ينقض/.test(prevC);
         const curIsKnockContinuation = (
           (/^(?:و|ف)?(?:يطير|يطيير|تطير|طار|طارت|يعني\s*يطير)/.test(curC) && /لمساف|مساف|نصف\s*دائر|نص\s*دائر|بخط\s*مستقيم|بارتفاع|للخلف|به|بها|مزيج/.test(curC)) ||
           (/نصف\s*دائر[ةه]|نص\s*دائر[ةه]|بخط\s*مستقيم|بارتفاع\s*\d+.*عن\s*الأرض|مزيج\s*من/.test(curC) && !/ركل|يركل|لكم|يلكم|ضرب|يضرب|يتعارك|عراك/.test(curC))
+        );
+        const curIsDeathContinuation = (
+          /^(?:و|ف|ثم\s*|ثما\s*)?(?:يموت|تموت|مات|ماتت|يتوفى|تتوفى|تكون\s*الأرض|تكون\s*الارض|وهو\s*قد\s*اخترق|وخرج\s*دم)/.test(curC) &&
+          !/يركل|تركل|يلكم|تلكم|يضرب|تضرب|شعاع|ليزر|يقذف|يرمي|ينقض|يقف|يمشي|يركض/.test(curC) &&
+          findCharacterSlotsInText(curC).length === 0
         );
         const prevIsCollision = /يصطدمان|يتصادمان|ليصطدما|يستطمان|يسطدمان|يصطدمون/.test(prevC);
         const curIsCollisionEffectsOnly = (/هز[ةه]\s*أرضي|هز[ةه]\s*ارضي|هز\s*المباني|قلع\s*الأشجار|قلع\s*الاشجار|اقتلاع\s*الأشجار|يظهر\s*صوت|يضهر\s*صوت|يضهر\s*صور|يظهر\s*صور/.test(curC)) && !/يطير|تطير|يركل|يلكم|يمشي|يركض|ينطلق/.test(curC);
@@ -2960,9 +3081,9 @@
         );
         const prevIsBeamOrAura = /شعاع|إشعاع|اشعاع|هال[ةه]|هالت[هه]/.test(prevC);
         const curIsBeamClashContinuation = /^(?:و)?(?:يلتقي|يلتقيان|يتلاقى|فيصبح\s*ملتقى|ملتقى\s*ال[إا]شعاع|لأنه?\s*هالت[هه]|لانه?\s*هالت[هه]|سوف\s*يدفع\s*هال|يدفع\s*هال|يدفع\s*شعاع|ويصبح\s*ال[إا]شعاع)/.test(curC);
-        if ((prevIsStrike && (curIsKnockContinuation || curIsComboDetailOrDodge) && !curC.startsWith('[PARALLEL]')) ||
+        if ((prevIsStrike && (curIsKnockContinuation || curIsComboDetailOrDodge || curIsDeathContinuation) && !curC.startsWith('[PARALLEL]')) ||
             (prevIsCollision && curIsCollisionEffectsOnly) ||
-            (prevIsBeamOrAura && curIsBeamClashContinuation)) {
+            (prevIsBeamOrAura && (curIsBeamClashContinuation || curIsDeathContinuation))) {
           rawClauses[rawClauses.length - 1] = prevC + ' ' + curC;
         } else {
           rawClauses.push(curC);
@@ -3117,7 +3238,7 @@
       let nextReinforceIdx = 2;
       let lastReinforceGroup = [];
       let revealedFighters = startsWithOneOnly ? [0] : [0, 1];
-      let lastKnockedChar = 2;
+      let lastKnockedChar = 1;
       let currentSplitMode = false;
 
       rawClauses.forEach(rawClause => {
@@ -3729,12 +3850,32 @@
           return;
         }
 
-        // 💀 موت الشخصية الحقيقي (مع تحطم الأرض واختراقها وخروج الدم ثم الاختفاء بعد 30 ثانية) أو موت الخدعة ("ويموت خدعة")!
+        // 💀 موت الشخصية الحقيقي (مع الانبطاح في المكان وتحطم الأرض واختراقها وخروج الدم ثم الاختفاء بعد 30 ثانية) أو موت الخدعة ("ويموت خدعة")!
         if (/تموت|يموت|مات|ماتت|يتوفى|تتوفى|يسقط\s*ميت|يلفظ\s*أنفاس/.test(clause) && !/يركل|تركل|ركل|يلكم|تلكم|لكم|يضرب|تضرب|ضرب|شعاع|ليزر|يقذف|يرمي|ينقض|ينقص/.test(clause)) {
           const isFakeD = /خدع[ةه]|يتظاهر/.test(clause);
-          const deadSlot = mentioned.length > 0 ? mentioned[0] : lastKnockedChar;
+          let deadSlot = mentioned.length > 0 ? mentioned[0] : lastKnockedChar;
+          if (mentioned.length === 0 && events.length > 0) {
+            const prevE = events[events.length - 1];
+            if (prevE.victimSlot !== undefined && prevE.victimSlot >= 0) deadSlot = prevE.victimSlot;
+            else if (prevE.targetSlot !== undefined && prevE.targetSlot >= 0) deadSlot = prevE.targetSlot;
+          }
+          deadSlot = Math.max(0, Math.min(Math.max(1, state.activeCharCount - 1), deadSlot));
+          lastKnockedChar = deadSlot;
           const afterMatch = clause.match(/بعد\s*(\d+(?:\.\d+)?)/);
           const hideAfterSec = afterMatch ? Math.max(1.0, parseFloat(afterMatch[1])) : 30.0;
+          if (events.length > 0) {
+            const prevE = events[events.length - 1];
+            const prevVic = prevE.victimSlot !== undefined ? prevE.victimSlot : prevE.targetSlot;
+            if (prevVic === deadSlot) {
+              prevE.victimDies = !isFakeD;
+              prevE.isFakeDeath = isFakeD;
+              prevE.stayDown = true;
+              if (prevE.powers) {
+                prevE.powers.victimDies = !isFakeD;
+                prevE.powers.isFakeDeath = isFakeD;
+              }
+            }
+          }
           events.push({
             type: 'char_death_2d',
             actorSlot: deadSlot,
@@ -3743,7 +3884,7 @@
             hideAfterSec,
             title: isFakeD
               ? `🎭 موت خدعة لـ ${state.characters[deadSlot]?.name || '#' + (deadSlot + 1)}`
-              : `💀 موت ${state.characters[deadSlot]?.name || '#' + (deadSlot + 1)} وتحطم الأرض تحته وخروج الدم (ويختفي بعد ${hideAfterSec}ث)`,
+              : `💀 موت وانبطاح ${state.characters[deadSlot]?.name || '#' + (deadSlot + 1)} وتحطم الأرض تحته وخروج الدم (ويختفي بعد ${hideAfterSec}ث)`,
             duration: explicitDur > 0 ? explicitDur : 1.6
           });
           return;
@@ -4060,6 +4201,9 @@
         // ⚡🔥 Superpowers (Aura, Black Aura, Giant Aura Diameter, World Effects: Rain/Lightning/Ground Split, Beam with Thickness/Color/Auto-Turn/Knockback, etc.)
         const powers = parseClausePowers(clause);
         if (powers.isSuperpowerOnly) {
+          if (powers.beam || powers.freeze || powers.blackhole || powers.meteors) {
+            lastKnockedChar = target;
+          }
           const defaultPDur = powers.fly ? 4.5 : (powers.beam && powers.beamHasFlyKnock ? Math.min(8.5, Math.max(3.3, 2.4 + (powers.beamKnockbackMeters || 10) * 0.038)) : ((powers.beam || powers.worldImpact || powers.groundSplit) ? 2.85 : 2.2));
           const pDur = explicitDur > 0 ? explicitDur : defaultPDur;
           const pEv = {
@@ -5150,8 +5294,10 @@
       c.visible = true;
       c.manuallyDeletedFromScreen = false;
       c.inVehicle = false;
-      c.stayProne = false;
-      if (c.kdState) { c.kdState = null; c.kdTimer = 0; }
+      if (!c.isDead && !c.isFakeDeath) {
+        c.stayProne = false;
+        if (c.kdState) { c.kdState = null; c.kdTimer = 0; }
+      }
       if (ev.type === 'superpower') {
         applyPowersToChar(c, ev.powers, ev.targetSlot);
         return;
@@ -5375,10 +5521,12 @@
             activeBeam.dir = dirToTarget;
           }
 
-          if (progress < 0.75) {
-            c.pose = 'beam_cast';
-          } else {
-            c.pose = 'idle';
+          if (!c.isDead && !c.isFakeDeath && !c.kdState) {
+            if (progress < 0.75) {
+              c.pose = 'beam_cast';
+            } else {
+              c.pose = 'idle';
+            }
           }
 
           // فحص ما إذا كان هناك تصادم إشعاعين متقابلين في نفس اللحظة:
@@ -5452,9 +5600,9 @@
               ev._beamPeakH = peakH;
               ev._beamLandDone = false;
 
-              tChar.isDead = Boolean(pw.victimDies);
-              tChar.stayProne = Boolean(pw.victimDies);
-              if (tChar.isDead && (!tChar.deathHideCountdown || tChar.deathHideCountdown <= 0)) {
+              tChar.flyingActive = false;
+              tChar.stayProne = Boolean(pw.victimDies || pw.isFakeDeath);
+              if (pw.victimDies && !pw.isFakeDeath && (!tChar.deathHideCountdown || tChar.deathHideCountdown <= 0)) {
                 tChar.deathHideCountdown = 30.0;
               }
               tChar.hitFlashTimer = 0.20;
@@ -5481,6 +5629,19 @@
               } else {
                 const powerMult = Math.min(2.3, Math.max(1.1, 0.92 + (pw.beamThicknessMeters || 0.7) * 0.45));
                 triggerKnockdownSequence(tChar, pushDir, powerMult);
+                if (pw.victimDies || pw.isFakeDeath) {
+                  tChar.y = getGroundYAt(tChar.x) + (tChar.zLaneOffset || 0);
+                  tChar.vx = 0;
+                  tChar.vy = 0;
+                  tChar.kdState = 'prone';
+                  tChar.kdTimer = 0;
+                  tChar.pose = 'knockdown';
+                  tChar.isFakeDeath = Boolean(pw.isFakeDeath);
+                  tChar.isDead = Boolean(pw.victimDies && !pw.isFakeDeath);
+                  tChar.stayProne = true;
+                  ev._beamLandDone = true;
+                  spawnDeathCraterAndBlood2D(tChar.x, tChar.y, tChar.slot, tChar.isDead);
+                }
               }
               spawnShockwave(tChar.x, tChar.y - 60, bCol === '#111827' ? '#a855f7' : bCol, Math.max(95, wPx * 2.3));
               spawnShockwave(tChar.x, tChar.y - 60, '#ffffff', Math.max(55, wPx * 1.2));
@@ -6197,8 +6358,10 @@
             c.visible = true;
             c.fullyInvisible = false;
             c.inVehicle = false;
-            c.kdState = null;
-            c.stayProne = false;
+            if (!c.isDead && !c.isFakeDeath) {
+              c.kdState = null;
+              c.stayProne = false;
+            }
             if (ev.type === 'gang_war') {
               // توزيع جميع المقاتلين في ساحة المعركة كأزواج متقابلة ومتداخلة مع اختلاف توقيت الضربات لتشتعل فوضى عارمة!
               const pairIdx = Math.floor(idxA / 2);
@@ -8075,8 +8238,8 @@
                 att.combatPhase = 'guard';
                 att.pose = u > 0.35 ? 'idle' : 'brawl';
               }
-              vic.isDead = Boolean(ev.victimDies);
-              vic.stayProne = Boolean(ev.victimDies);
+              vic.flyingActive = false;
+              vic.stayProne = Boolean(ev.victimDies || ev.isFakeDeath);
 
               if (trajType === 'semicircle') {
                 // النوع الأول: يطير بشكل نصف دائرة (قوس نصف دائري كامل من موقع الضحية إلى نقطة الهبوط)
@@ -8237,26 +8400,44 @@
         const c = state.characters[i];
         if (!c.visible || c.inVehicle) continue;
         if (c.isFakeDeath) {
+          c.flyingActive = false;
           c.kdState = 'prone';
           c.stayProne = true;
           c.pose = 'knockdown';
           c.vx = 0;
+          c.vy = 0;
+          const fakeCrater = (state.deathCraters || []).find(dc => dc.victimSlot === c.slot);
+          if (fakeCrater) {
+            c.x = fakeCrater.x;
+            c.y = fakeCrater.y;
+          } else {
+            c.y = getGroundYAt(c.x) + (c.zLaneOffset || 0);
+          }
           continue;
         }
         if (c.isDead) {
+          c.flyingActive = false;
           c.kdState = 'prone';
           c.stayProne = true;
           c.pose = 'knockdown';
           c.vx = 0;
+          c.vy = 0;
+          const deadCrater = (state.deathCraters || []).find(dc => dc.victimSlot === c.slot);
+          if (deadCrater) {
+            c.x = deadCrater.x;
+            c.y = deadCrater.y;
+          } else {
+            c.y = getGroundYAt(c.x) + (c.zLaneOffset || 0);
+          }
           if (c.deathHideCountdown && c.deathHideCountdown > 0) {
             c.deathHideCountdown -= dt;
             if (c.deathHideCountdown <= 0) {
               c.deathHideCountdown = 0;
               c.visible = false;
               spawnShockwave(c.x, c.y - 15, '#94a3b8', 48);
-              continue;
             }
           }
+          continue;
         }
         c.poseTimer += dt * 9.5;
         if (c.hitFlashTimer > 0) c.hitFlashTimer = Math.max(0, c.hitFlashTimer - rawDt);
@@ -8326,7 +8507,7 @@
               c.x += c.vx;
               c.vx *= 0.75;
               c.y = groundHere;
-              if (!c.isDead && c.kdTimer >= 0.68) {
+              if (!c.isDead && !c.isFakeDeath && !c.stayProne && c.kdTimer >= 0.68) {
                 c.kdState = 'getting_up';
                 c.kdTimer = 0;
               }
@@ -8715,6 +8896,37 @@
       const minVisX = camX - viewHalfW;
       const maxVisX = camX + viewHalfW;
 
+      // 🌍🖼️ إذا اختار المستخدم صورة كعالم جاهز من الاستوديو / الملفات (أو صورة خلفية جاهزة):
+      const hasCustomWorldImg = Boolean(state.customBgImage);
+      const hideProceduralForCustomWorld = hasCustomWorldImg && (state.customWorldPureImage !== false);
+      if (hasCustomWorldImg && state.customWorldSpanMode !== 'fixed_screen') {
+        const tileW = 1100;
+        const tileH = 660;
+        const tileTopY = GROUND_Y - 510;
+        const firstTileIdx = Math.floor((minVisX - 200) / tileW);
+        const lastTileIdx = Math.ceil((maxVisX + 200) / tileW);
+        for (let tIdx = firstTileIdx; tIdx <= lastTileIdx; tIdx++) {
+          const tx = tIdx * tileW;
+          ctx.save();
+          if (Math.abs(tIdx) % 2 === 1) {
+            ctx.translate(tx + tileW, tileTopY);
+            ctx.scale(-1, 1);
+            try { ctx.drawImage(state.customBgImage, 0, 0, tileW, tileH); } catch (e) {}
+          } else {
+            try { ctx.drawImage(state.customBgImage, tx, tileTopY, tileW, tileH); } catch (e) {}
+          }
+          ctx.restore();
+        }
+        // خط أرضية خفيف شفاف فوق صورة العالم المستوردة لضمان وضوح موضع أقدام الشخصيات والحفر
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(minVisX - 80, GROUND_Y);
+        ctx.lineTo(maxVisX + 80, GROUND_Y);
+        ctx.stroke();
+      }
+
+      if (!hideProceduralForCustomWorld) {
       // 1. Ground Base Plane across entire open world (-1500 to +5000)
       const gGrad = ctx.createLinearGradient(0, GROUND_Y, 0, GROUND_Y + 420);
       if (shadowMode) {
@@ -9032,6 +9244,8 @@
         }
         }
       }
+
+      } // نهاية عناصر العالم الإجرائي عند عدم تفعيل صورة العالم الجاهز الكامل
 
       // 5-ب. رسم الأشجار المقتلعة المتطايرة عند الاصطدام والهزة الأرضية ("قلع الأشجار")!
       if (Array.isArray(state.uprootedTrees) && state.uprootedTrees.length > 0) {
@@ -9859,6 +10073,121 @@
 
       const isThisCharSpeaking = (!isPreview && state.activeSpeakerSlot === char.slot);
 
+      // إذا ماتت الشخصية (أو في موت الخدعة) نثبت وضعيتها فوراً على الانبطاح الكامل في المكان (knockdown + prone) حتى لا تطغى عليها أي وضعية أخرى!
+      if (!isPreview && (char.isDead || char.isFakeDeath)) {
+        char.pose = 'knockdown';
+        char.kdState = 'prone';
+        char.flyingActive = false;
+      }
+
+      // ==================== رسم الشخصية الجاهزة المستوردة من خارج التطبيق (صورة من الاستوديو / الملفات) مع تحريك فيزيائي كامل وانبطاح عند الموت ====================
+      if (char.externalSpriteImg && char.externalRenderMode !== 'head_avatar') {
+        ctx.save();
+        let sprOffX = 0;
+        let sprOffY = 0;
+        let sprRot = 0;
+        let sprScaleX = dir;
+        let sprScaleY = 1.0;
+        const kdP = char.kdState || (char.pose === 'flying' ? 'airborne' : (char.pose === 'knockdown' ? 'prone' : null));
+
+        if (char.isDead || char.isFakeDeath || kdP === 'prone') {
+          // انبطاح كامل 90 درجة على الأرض في نفس مكان الحفرة والدم!
+          sprOffY = -14;
+          sprRot = -dir * Math.PI * 0.5;
+        } else if (kdP === 'airborne' || kdP === 'straight_fly') {
+          sprOffY = -36;
+          sprRot = -dir * 1.15;
+        } else if (kdP === 'getting_up') {
+          const upK = Math.min(1, (char.kdTimer || 0) / 0.62);
+          sprOffY = -14 * (1 - upK);
+          sprRot = -dir * Math.PI * 0.5 * (1 - upK);
+        } else if (char.pose === 'being_carried') {
+          const strg = Math.sin(t * 9.5) * 4;
+          sprOffY = strg;
+          sprRot = dir * Math.PI * 0.45;
+        } else if (char.pose === 'run') {
+          const wC = t * 1.85;
+          sprOffY = -Math.abs(Math.cos(wC)) * 7;
+          sprRot = dir * 0.14;
+        } else if (char.pose === 'jump_arc') {
+          const jp = char._jumpProgress !== undefined ? char._jumpProgress : 0.5;
+          sprRot = char._isFlipJump ? (dir * jp * Math.PI * 2) : (dir * 0.18);
+        } else if (char.pose === 'brawl') {
+          if (char.combatPhase === 'strike') {
+            sprOffX = dir * 16;
+            sprOffY = -3;
+            sprRot = dir * 0.16;
+            showStrikeArc = true;
+          } else if (char.combatPhase === 'recoil') {
+            sprOffX = -dir * 12;
+            sprRot = -dir * 0.22;
+            isRecoilPose = true;
+          }
+        } else if (char.pose === 'beam_cast') {
+          const rv = Math.sin(t * 14) * 1.5;
+          sprOffX = dir * 6 + rv;
+          sprRot = dir * 0.08;
+        } else {
+          // وقوف وتنفس طبيعي + تفاعل مع الكلام
+          const br = Math.sin(t * 0.65) * 0.022;
+          sprScaleY = 1.0 + br + (isThisCharSpeaking ? Math.sin(t * 4.5) * 0.03 : 0);
+        }
+
+        ctx.translate(sprOffX, sprOffY - 58);
+        ctx.rotate(sprRot);
+        ctx.scale(sprScaleX, sprScaleY);
+
+        const imgW = char.externalSpriteImg.naturalWidth || char.externalSpriteImg.width || 120;
+        const imgH = char.externalSpriteImg.naturalHeight || char.externalSpriteImg.height || 160;
+        const targetH = 118;
+        const aspect = Math.max(0.35, Math.min(2.2, imgW / Math.max(1, imgH)));
+        const targetW = targetH * aspect;
+        try {
+          ctx.drawImage(char.externalSpriteImg, -targetW * 0.5, -targetH * 0.5, targetW, targetH);
+        } catch (err) {}
+        ctx.restore();
+
+        if (showStrikeArc && !isPreview) {
+          ctx.save();
+          ctx.strokeStyle = char.auraActive ? aCol : mainCol;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(0, -64, 48, dir > 0 ? -0.9 : Math.PI - 0.35, dir > 0 ? 0.35 : Math.PI + 0.9);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (char.isDead && !char.isFakeDeath && !isPreview) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(185, 28, 28, 0.85)';
+          ctx.beginPath();
+          ctx.ellipse(-dir * 26, 6, 36, 7.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(dir * 8, 5, 24, 6.0, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (showCharNameTag) {
+          const displayTag = char.name.startsWith('الشخصية رقم') ? char.name : `#${char.slot + 1} ${char.name}`;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.strokeStyle = mainCol;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(-48, 8, 96, 18, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 10px Cairo';
+          ctx.textAlign = 'center';
+          ctx.fillText(displayTag, 0, 20);
+        }
+        ctx.restore();
+        if (!isPreview && char.speech && !state.speechBubblesHidden) {
+          drawSpeechBubbleWithArrow(ctx, char.x, char.y - 118 * sc, char.speech, mainCol, `#${char.slot + 1} ${char.name}`, char.facing || 1);
+        }
+        return;
+      }
+
       if (char.pose === 'sit') {
         const talkWave = isThisCharSpeaking ? (Math.sin(t * 2.6) * 7) : 0;
         hipX = -dir * 4; hipY = -26;
@@ -10193,16 +10522,16 @@
           handBackX = -dir * (22 + airP * 10); handBackY = -56 + airP * 26;
         } else if (kdPhase === 'prone') {
           if (char.isDead && !char.isFakeDeath) {
-            // 💀 الموت الحقيقي: لا يبقى منبطحاً عادياً، بل يخترق الأرض المحطمة تحته (رأسه وصدره مغروسان داخل الحفرة المحطمة تحت مستوى الأرض مع خروج الدم منه)!
+            // 💀 الموت الحقيقي: ينبطح أفقياً بالكامل في نفس المكان داخل الأرض المحطمة تحته مع خروج الدم منه!
             customKneeBendDir = dir;
-            hipX = dir * 4; hipY = -5;
-            shoulderX = -dir * 24; shoulderY = 11;
-            headX = -dir * 38; headY = 17;
-            headAngle = -dir * 1.45;
-            footFrontX = dir * 30; footFrontY = -14; footFrontAngle = -dir * 0.55;
-            footBackX = dir * 20; footBackY = -4; footBackAngle = -dir * 0.30;
-            handFrontX = -dir * 10; handFrontY = 12;
-            handBackX = -dir * 32; handBackY = 16;
+            hipX = -dir * 2; hipY = -3;
+            shoulderX = -dir * 38; shoulderY = -5;
+            headX = -dir * 54; headY = -8;
+            headAngle = -dir * 1.24;
+            footFrontX = dir * 29; footFrontY = 1; footFrontAngle = -dir * 0.36;
+            footBackX = dir * 19; footBackY = 2; footBackAngle = -dir * 0.26;
+            handFrontX = -dir * 16; handFrontY = -6;
+            handBackX = -dir * 34; handBackY = 3;
           } else {
             // 2. مستلقٍ على ظهره على الأرض (أو في موت الخدعة قبل نهوضه المفاجئ) مع ثني الركبتين للأعلى
             customKneeBendDir = dir;
@@ -10515,14 +10844,23 @@
         ctx.stroke();
       }
 
-      // كرة الرأس
-      ctx.fillStyle = isHitFlashing ? '#fecaca' : skinColor;
-      ctx.strokeStyle = isHitFlashing ? '#ef4444' : (isShadow ? '#27272a' : '#090d16');
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.arc(0, 0, isShadow ? 14.5 : 15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      // كرة الرأس (أو صورة الرأس المستوردة إذا اختار وضع تركيب الصورة كرأس/وجه head_avatar)
+      if (char.externalSpriteImg && char.externalRenderMode === 'head_avatar') {
+        ctx.save();
+        ctx.scale(dir, 1);
+        try {
+          ctx.drawImage(char.externalSpriteImg, -20, -22, 40, 40);
+        } catch (err) {}
+        ctx.restore();
+      } else {
+        ctx.fillStyle = isHitFlashing ? '#fecaca' : skinColor;
+        ctx.strokeStyle = isHitFlashing ? '#ef4444' : (isShadow ? '#27272a' : '#090d16');
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, isShadow ? 14.5 : 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
 
       // قطرات العرق/الصدمة المتطايرة عند تلقي الضرب (أنمي احترافي!)
       if (isRecoilPose && !isPreview) {
@@ -10892,28 +11230,28 @@
         ctx.restore();
       }
 
-      // 💀 إذا ماتت الشخصية موتاً حقيقياً: نرسم الدم الخارج منها وكتل الصخور والأرض المحطمة المحيطة بجسدها المخترق للأرض!
+      // 💀 إذا ماتت الشخصية موتاً حقيقياً: نرسم الدم الخارج حول جسدها المنبطح وحواف الصخور المحطمة دون إخفاء الجسد المنبطح!
       if (char.isDead && !char.isFakeDeath && !isPreview) {
         ctx.save();
-        // بركة الدم والقطرات الخارجة من الرأس والصدر داخل الحفرة المحطمة
-        ctx.fillStyle = 'rgba(185, 28, 28, 0.88)';
+        // بركة الدم والقطرات الخارجة من الرأس والصدر حول الجسد المنبطح في الحفرة
+        ctx.fillStyle = 'rgba(185, 28, 28, 0.85)';
         ctx.beginPath();
-        ctx.ellipse(-dir * 26, 15, 34, 8.5, 0, 0, Math.PI * 2);
-        ctx.ellipse(-dir * 10, 12, 22, 6.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(-dir * 46, 5, 26, 6.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(-dir * 18, 7, 28, 6.5, 0, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = '#dc2626';
-        [[-dir * 44, 10, 4.2], [-dir * 35, 3, 3.5], [-dir * 18, 5, 4.0], [-dir * 6, 9, 3.2], [dir * 8, 6, 2.8]].forEach(([bx, by, br]) => {
+        [[-dir * 62, 3, 3.8], [-dir * 48, -14, 3.2], [-dir * 24, -12, 3.5], [-dir * 6, 8, 3.2], [dir * 12, 6, 2.8]].forEach(([bx, by, br]) => {
           ctx.beginPath();
           ctx.arc(bx, by, br, 0, Math.PI * 2);
           ctx.fill();
         });
 
-        // كتل الصخور والأرض المحطمة التي اخترقها الجسد
+        // شظايا الصخور والأرض المحطمة على أطراف الحفرة حول الجسد المنبطح
         ctx.fillStyle = '#1e293b';
         ctx.strokeStyle = '#991b1b';
-        ctx.lineWidth = 1.6;
-        [[-dir * 48, 8, 16, 11, -0.35], [-dir * 20, 12, 18, 10, 0.25], [-dir * 4, 10, 14, 9, -0.2]].forEach(([rx, ry, rw, rh, rot]) => {
+        ctx.lineWidth = 1.5;
+        [[-dir * 66, 4, 13, 8, -0.35], [-dir * 28, 10, 14, 7, 0.22], [dir * 34, 4, 12, 8, -0.25]].forEach(([rx, ry, rw, rh, rot]) => {
           ctx.save();
           ctx.translate(rx, ry);
           ctx.rotate(rot);
@@ -13444,19 +13782,354 @@
         });
       });
 
+      // ==================== نظام استيراد صورة كعالم جاهز من الاستوديو / الملفات + استيراد شخصية جاهزة من خارج التطبيق ====================
+      state.customWorldPureImage = true;
+      state.customWorldSpanMode = 'panoramic_world';
+      state.savedCustomWorlds = state.savedCustomWorlds || [];
+      state.savedExternalCharacters = state.savedExternalCharacters || [];
+      state.pendingExternalCharRawImg = null;
+      state.pendingExternalCharProcessedImg = null;
+      state.pendingExternalCharDataUrl = '';
+      state.pendingExternalCharFileName = '';
+
+      function applyCustomWorldFromImage(img, dataUrl, labelName) {
+        state.customBgImage = img;
+        state.customBgDataUrl = dataUrl || '';
+        state.manualWorldOverride = 'custom_image_world';
+        state.world = 'custom_image_world';
+        const pureChk = document.getElementById('customWorldPureModeToggle');
+        state.customWorldPureImage = pureChk ? pureChk.checked : true;
+        const spanSel = document.getElementById('customWorldSpanModeSelect');
+        state.customWorldSpanMode = spanSel ? spanSel.value : 'panoramic_world';
+        const ws = document.getElementById('worldSelect');
+        if (ws) ws.value = 'bg_custom_upload';
+        const infoEl = document.getElementById('customWorldPreviewInfo');
+        if (infoEl) {
+          infoEl.textContent = `✅ العالم الجاهز الحالي من جهازك: ${labelName || 'صورة عالم من الاستوديو'}`;
+        }
+      }
+
+      function renderSavedCustomWorldsGrid() {
+        const grid = document.getElementById('savedCustomWorldsGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        (state.savedCustomWorlds || []).forEach((wItem, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'touch-btn p-1.5 rounded-xl bg-slate-900 border border-cyan-500/40 flex flex-col items-center gap-1';
+          btn.innerHTML = `
+            <img src="${wItem.dataUrl}" class="w-full h-14 object-cover rounded-lg border border-slate-700" alt="">
+            <span class="text-[10px] font-black text-cyan-300 truncate w-full text-center">${wItem.name}</span>
+          `;
+          btn.addEventListener('click', () => {
+            const im = new Image();
+            im.onload = () => {
+              applyCustomWorldFromImage(im, wItem.dataUrl, wItem.name);
+              showToast(`🌍 تم تفعيل صورة العالم الجاهز: ${wItem.name}`);
+            };
+            im.src = wItem.dataUrl;
+          });
+          grid.appendChild(btn);
+        });
+      }
+
       document.getElementById('btnPickCustomBg')?.addEventListener('click', () => {
         document.getElementById('customBgFileInput')?.click();
+      });
+      document.getElementById('btnPickWorldFromStudioTab')?.addEventListener('click', () => {
+        document.getElementById('customBgFileInput')?.click();
+      });
+      document.getElementById('btnOpenExternalCharImporterQuick')?.addEventListener('click', () => {
+        switchMainTab('ready_char');
+        setTimeout(() => {
+          document.getElementById('externalReadyCharFileInput')?.click();
+        }, 120);
+      });
+
+      document.getElementById('customWorldPureModeToggle')?.addEventListener('change', e => {
+        state.customWorldPureImage = Boolean(e.target.checked);
+        showToast(state.customWorldPureImage ? '🌍 وضع العالم الكامل: إظهار صورة العالم فقط' : '🏙️ وضع الدمج: إظهار مباني التطبيق مع الصورة');
+      });
+      document.getElementById('customWorldSpanModeSelect')?.addEventListener('change', e => {
+        state.customWorldSpanMode = e.target.value || 'panoramic_world';
+        showToast(state.customWorldSpanMode === 'panoramic_world' ? '🌍 صورة العالم تمتد وتتحرك مع الكاميرا على طول المرحلة' : '📺 صورة العالم تملأ شاشة الكاميرا');
+      });
+
+      document.getElementById('btnResetWorldFromReadyTab')?.addEventListener('click', () => {
+        document.getElementById('btnClearCustomBg')?.click();
+        const infoEl = document.getElementById('customWorldPreviewInfo');
+        if (infoEl) infoEl.textContent = 'العالم الحالي: عالم الاستوديو التلقائي.';
       });
 
       document.getElementById('customBgFileInput')?.addEventListener('change', e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        const img = new Image();
-        img.onload = () => {
-          state.customBgImage = img;
-          showToast('🖼️ تم تطبيق صورة الخلفية المخصصة بنجاح!');
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const dataUrl = ev.target?.result;
+          if (!dataUrl) return;
+          const img = new Image();
+          img.onload = () => {
+            const cleanName = (file.name || 'عالم من الاستوديو').replace(/\.[^.]+$/, '');
+            applyCustomWorldFromImage(img, dataUrl, cleanName);
+            state.savedCustomWorlds.unshift({ name: cleanName, dataUrl });
+            if (state.savedCustomWorlds.length > 6) state.savedCustomWorlds.pop();
+            renderSavedCustomWorldsGrid();
+            showToast(`🌍🖼️ تم تطبيق "${cleanName}" كعالم جاهز كامل للمشهد!`);
+          };
+          img.src = dataUrl;
         };
-        img.src = URL.createObjectURL(file);
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      // ==================== محرك استيراد وتفريغ الشخصيات الجاهزة من خارج التطبيق (من الاستوديو / الملفات) ====================
+      function processExternalCharacterCutout(rawImg, autoCutout, tolerance) {
+        const cv = document.createElement('canvas');
+        const maxDim = 320;
+        const srcW = rawImg.naturalWidth || rawImg.width || 200;
+        const srcH = rawImg.naturalHeight || rawImg.height || 260;
+        const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+        const w = Math.max(16, Math.round(srcW * scale));
+        const h = Math.max(16, Math.round(srcH * scale));
+        cv.width = w;
+        cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.drawImage(rawImg, 0, 0, w, h);
+
+        if (autoCutout) {
+          try {
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const data = imgData.data;
+            // فحص ما إذا كانت الصورة شفافة أصلاً من الزوايا
+            const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
+            let transparentCorners = 0;
+            corners.forEach(ci => { if (data[ci + 3] < 40) transparentCorners++; });
+
+            if (transparentCorners < 2) {
+              // أخذ متوسط لون الخلفية من الزوايا الأربع وتفريغ الخلفية المتصلة بالزوايا (Flood-Fill Cutout) حتى لا نمسح ألوان الملابس الداخلية!
+              const bgR = data[0], bgG = data[1], bgB = data[2];
+              const tol = Math.max(10, Number(tolerance) || 38);
+              const visited = new Uint8Array(w * h);
+              const queue = new Int32Array(w * h);
+              let qHead = 0, qTail = 0;
+
+              const tryPush = (px, py) => {
+                if (px < 0 || px >= w || py < 0 || py >= h) return;
+                const idx = py * w + px;
+                if (visited[idx]) return;
+                const p4 = idx * 4;
+                const dr = Math.abs(data[p4] - bgR);
+                const dg = Math.abs(data[p4 + 1] - bgG);
+                const db = Math.abs(data[p4 + 2] - bgB);
+                if (dr <= tol && dg <= tol && db <= tol) {
+                  visited[idx] = 1;
+                  queue[qTail++] = idx;
+                }
+              };
+
+              for (let x = 0; x < w; x++) { tryPush(x, 0); tryPush(x, h - 1); }
+              for (let y = 0; y < h; y++) { tryPush(0, y); tryPush(w - 1, y); }
+
+              while (qHead < qTail) {
+                const cur = queue[qHead++];
+                data[cur * 4 + 3] = 0;
+                const cx = cur % w;
+                const cy = (cur / w) | 0;
+                tryPush(cx + 1, cy);
+                tryPush(cx - 1, cy);
+                tryPush(cx, cy + 1);
+                tryPush(cx, cy - 1);
+              }
+              ctx.putImageData(imgData, 0, 0);
+            }
+          } catch (err) {}
+        }
+        return cv.toDataURL('image/png');
+      }
+
+      function refreshExternalReadyCharPreview() {
+        const pCv = document.getElementById('externalReadyCharPreviewCanvas');
+        if (!pCv) return;
+        const pctx = pCv.getContext('2d');
+        pctx.clearRect(0, 0, pCv.width, pCv.height);
+        // خلفية شطرنجية خفيفة لإظهار الشفافية
+        for (let y = 0; y < pCv.height; y += 15) {
+          for (let x = 0; x < pCv.width; x += 15) {
+            pctx.fillStyle = ((x / 15 + y / 15) % 2 === 0) ? '#0f172a' : '#1e293b';
+            pctx.fillRect(x, y, 15, 15);
+          }
+        }
+        if (!state.pendingExternalCharRawImg) {
+          pctx.fillStyle = '#64748b';
+          pctx.font = 'bold 11px Cairo';
+          pctx.textAlign = 'center';
+          pctx.fillText('معاينة الشخصية', pCv.width * 0.5, pCv.height * 0.5);
+          return;
+        }
+        const autoCut = document.getElementById('externalReadyCharAutoCutout')?.checked ?? true;
+        const tol = document.getElementById('externalReadyCharCutoutTol')?.value || 38;
+        const processedDataUrl = processExternalCharacterCutout(state.pendingExternalCharRawImg, autoCut, tol);
+        state.pendingExternalCharDataUrl = processedDataUrl;
+        const outImg = new Image();
+        outImg.onload = () => {
+          state.pendingExternalCharProcessedImg = outImg;
+          pctx.clearRect(0, 0, pCv.width, pCv.height);
+          for (let y = 0; y < pCv.height; y += 15) {
+            for (let x = 0; x < pCv.width; x += 15) {
+              pctx.fillStyle = ((x / 15 + y / 15) % 2 === 0) ? '#0f172a' : '#1e293b';
+              pctx.fillRect(x, y, 15, 15);
+            }
+          }
+          const iw = outImg.naturalWidth || outImg.width || 100;
+          const ih = outImg.naturalHeight || outImg.height || 130;
+          const sc = Math.min((pCv.width - 16) / iw, (pCv.height - 16) / ih);
+          const dw = iw * sc, dh = ih * sc;
+          pctx.drawImage(outImg, (pCv.width - dw) * 0.5, (pCv.height - dh) * 0.5, dw, dh);
+        };
+        outImg.src = processedDataUrl;
+      }
+
+      function applyExternalCharToTargetSlot(targetSlot, dataUrl, customName, renderMode) {
+        const slot = Math.max(0, Math.min(14, targetSlot));
+        const c = state.characters[slot];
+        if (!c || !dataUrl) return;
+        const im = new Image();
+        im.onload = () => {
+          c.externalSpriteImg = im;
+          c.externalSpriteDataUrl = dataUrl;
+          c.externalRenderMode = renderMode || 'full_sprite';
+          if (customName && customName.trim()) {
+            c.name = customName.trim();
+            c.customManualName = customName.trim();
+          }
+          c.visible = true;
+          c.hiddenAtStart = false;
+          c.manuallyDeletedFromScreen = false;
+          if (slot + 1 > state.activeCharCount) {
+            state.activeCharCount = slot + 1;
+            const cs = document.getElementById('activeCharCountSelect');
+            if (cs) cs.value = String(state.activeCharCount);
+          }
+          state.selectedCharSlot = slot;
+          renderCharacterSlotsUI();
+          renderReadyCharactersStore();
+          showToast(`✅ تم تركيب الشخصية المستوردة على #${slot + 1} (${c.name}) بنجاح!`);
+        };
+        im.src = dataUrl;
+      }
+
+      function renderSavedExternalCharsGrid() {
+        const grid = document.getElementById('savedExternalCharsGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        (state.savedExternalCharacters || []).forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'p-2 rounded-xl bg-slate-950 border border-amber-500/40 flex flex-col items-center gap-1.5';
+          card.innerHTML = `
+            <img src="${item.dataUrl}" class="w-16 h-16 object-contain rounded-lg bg-slate-900 border border-slate-800" alt="">
+            <span class="text-[10px] font-black text-amber-300 truncate w-full text-center">${item.name}</span>
+            <div class="grid grid-cols-2 gap-1 w-full">
+              <button type="button" class="use-ext-char-btn touch-btn py-1 px-1.5 rounded bg-emerald-600 text-white text-[9px] font-black">✅ استعمال</button>
+              <button type="button" class="add-ext-char-btn touch-btn py-1 px-1.5 rounded bg-blue-600 text-white text-[9px] font-black">➕ كجديدة</button>
+            </div>
+          `;
+          card.querySelector('.use-ext-char-btn')?.addEventListener('click', () => {
+            const slotSel = document.getElementById('readyCharTargetSlotSelect');
+            const targetSlot = slotSel ? parseInt(slotSel.value || '0', 10) : (state.selectedCharSlot || 0);
+            const rMode = document.getElementById('externalReadyCharRenderMode')?.value || item.renderMode || 'full_sprite';
+            applyExternalCharToTargetSlot(targetSlot, item.dataUrl, item.name, rMode);
+          });
+          card.querySelector('.add-ext-char-btn')?.addEventListener('click', () => {
+            const newSlot = Math.min(14, state.activeCharCount);
+            state.activeCharCount = Math.min(15, newSlot + 1);
+            const rMode = document.getElementById('externalReadyCharRenderMode')?.value || item.renderMode || 'full_sprite';
+            applyExternalCharToTargetSlot(newSlot, item.dataUrl, item.name, rMode);
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById('btnPickExternalReadyCharFile')?.addEventListener('click', () => {
+        document.getElementById('externalReadyCharFileInput')?.click();
+      });
+
+      document.getElementById('externalReadyCharFileInput')?.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const rawDataUrl = ev.target?.result;
+          if (!rawDataUrl) return;
+          const rawImg = new Image();
+          rawImg.onload = () => {
+            state.pendingExternalCharRawImg = rawImg;
+            const cleanName = (file.name || 'شخصية مستوردة').replace(/\.[^.]+$/, '');
+            state.pendingExternalCharFileName = cleanName;
+            const nameInp = document.getElementById('externalReadyCharNameInput');
+            if (nameInp && !nameInp.value.trim()) nameInp.value = cleanName;
+            const stTxt = document.getElementById('externalReadyCharStatusText');
+            if (stTxt) stTxt.textContent = `✅ تم تجهيز صورة "${cleanName}"! اضغط (استعمال للشخصية المختارة) أو (إضافة كشخصية جديدة).`;
+            refreshExternalReadyCharPreview();
+          };
+          rawImg.src = rawDataUrl;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('externalReadyCharAutoCutout')?.addEventListener('change', refreshExternalReadyCharPreview);
+      document.getElementById('externalReadyCharCutoutTol')?.addEventListener('input', refreshExternalReadyCharPreview);
+
+      document.getElementById('btnApplyExternalCharToSlot')?.addEventListener('click', () => {
+        if (!state.pendingExternalCharDataUrl) {
+          showToast('⚠️ اختر صورة شخصية من الاستوديو أو الملفات أولاً!');
+          document.getElementById('externalReadyCharFileInput')?.click();
+          return;
+        }
+        const slotSel = document.getElementById('readyCharTargetSlotSelect');
+        const targetSlot = slotSel ? parseInt(slotSel.value || '0', 10) : (state.selectedCharSlot || 0);
+        const customName = document.getElementById('externalReadyCharNameInput')?.value.trim() || state.pendingExternalCharFileName || '';
+        const rMode = document.getElementById('externalReadyCharRenderMode')?.value || 'full_sprite';
+        applyExternalCharToTargetSlot(targetSlot, state.pendingExternalCharDataUrl, customName, rMode);
+        state.savedExternalCharacters.unshift({
+          name: customName || `شخصية #${targetSlot + 1}`,
+          dataUrl: state.pendingExternalCharDataUrl,
+          renderMode: rMode
+        });
+        if (state.savedExternalCharacters.length > 9) state.savedExternalCharacters.pop();
+        renderSavedExternalCharsGrid();
+      });
+
+      document.getElementById('btnAddExternalCharAsNewSlot')?.addEventListener('click', () => {
+        if (!state.pendingExternalCharDataUrl) {
+          showToast('⚠️ اختر صورة شخصية من الاستوديو أو الملفات أولاً!');
+          document.getElementById('externalReadyCharFileInput')?.click();
+          return;
+        }
+        const newSlot = Math.min(14, state.activeCharCount);
+        state.activeCharCount = Math.min(15, newSlot + 1);
+        const customName = document.getElementById('externalReadyCharNameInput')?.value.trim() || state.pendingExternalCharFileName || `شخصية ${newSlot + 1}`;
+        const rMode = document.getElementById('externalReadyCharRenderMode')?.value || 'full_sprite';
+        applyExternalCharToTargetSlot(newSlot, state.pendingExternalCharDataUrl, customName, rMode);
+        state.savedExternalCharacters.unshift({
+          name: customName,
+          dataUrl: state.pendingExternalCharDataUrl,
+          renderMode: rMode
+        });
+        if (state.savedExternalCharacters.length > 9) state.savedExternalCharacters.pop();
+        renderSavedExternalCharsGrid();
+      });
+
+      document.getElementById('btnClearExternalCharFromSlot')?.addEventListener('click', () => {
+        const slotSel = document.getElementById('readyCharTargetSlotSelect');
+        const targetSlot = slotSel ? parseInt(slotSel.value || '0', 10) : (state.selectedCharSlot || 0);
+        const c = state.characters[targetSlot];
+        if (c) {
+          c.externalSpriteImg = null;
+          c.externalSpriteDataUrl = '';
+          showToast(`🔄 تمت استعادة الشكل الأصلي للشخصية #${targetSlot + 1} (${c.name})`);
+        }
       });
 
       document.getElementById('exportPresetSelect')?.addEventListener('change', e => {
