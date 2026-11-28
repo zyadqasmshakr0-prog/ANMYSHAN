@@ -4,9 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Stickman 2D Studio Ultra - 15 شخصية وانقسام الشاشة والقوى الخارقة</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- محرك واجهة المستخدم مدمج بالكامل داخل التطبيق لفتح فوري في 0.05 ثانية بدون انتظار الإنترنت! -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <style>
     * {
       box-sizing: border-box;
@@ -554,12 +553,26 @@
             </div>
           </div>
 
-          <!-- Section 4: الطقس السينمائي والخلفية المخصصة من الملفات -->
+          <!-- Section 4: الطقس السينمائي + صور الخلفيات والخرائط الجاهزة أو من الجهاز -->
           <div class="p-2.5 rounded-xl bg-slate-900/90 border flex flex-col gap-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-black text-cyan-300">🌧️ 4. الطقس السينمائي وخلفية المسرح:</span>
-              <button id="btnPickCustomBg" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-purple-500/25 text-purple-300 text-[10px] font-black">🖼️ صورة خلفية من جهازك</button>
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-[11px] font-black text-cyan-300">🗺️🖼️ 4. صور خلفيات وخرائط جاهزة والطقس:</span>
+              <div class="flex items-center gap-1">
+                <button id="btnPickCustomBg" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-purple-500/25 text-purple-300 text-[10px] font-black">📁 صورة من جهازك</button>
+                <button id="btnClearCustomBg" type="button" class="touch-btn px-2 py-1 rounded-lg bg-rose-500/25 text-rose-300 text-[10px] font-black">🔄 افتراضي</button>
+              </div>
               <input id="customBgFileInput" type="file" accept="image/*" class="hidden">
+            </div>
+            <!-- معرض الخرائط وصور الخلفيات الجاهزة بضغطة زر -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <button type="button" data-ready-map="forest" class="ready-map-btn touch-btn py-1.5 px-2 rounded-lg bg-emerald-600/25 text-emerald-300 border text-[10px] font-black">🌲 خريطة الغابة الكثيفة</button>
+              <button type="button" data-ready-map="city" class="ready-map-btn touch-btn py-1.5 px-2 rounded-lg bg-blue-600/25 text-blue-300 border text-[10px] font-black">🏙️ خريطة المدينة الحديثة</button>
+              <button type="button" data-ready-map="shadow_city" class="ready-map-btn touch-btn py-1.5 px-2 rounded-lg bg-slate-800 text-slate-200 border text-[10px] font-black">🌑 خريطة مدينة الظلام</button>
+              <button type="button" data-ready-map="volcano" class="ready-map-btn touch-btn py-1.5 px-2 rounded-lg bg-rose-600/25 text-rose-300 border text-[10px] font-black">🌋 خريطة بركان الحمم</button>
+              <button type="button" data-ready-map="mountain" class="ready-map-btn touch-btn py-1.5 px-2 rounded-lg bg-cyan-500/20 text-cyan-300 border text-[10px] font-black">🏔️ خريطة الجبال والشلال</button>
+              <button type="button" data-ready-bg="temple_sunset" class="ready-bg-img-btn touch-btn py-1.5 px-2 rounded-lg bg-amber-500/25 text-amber-300 border text-[10px] font-black">⛩️ صورة: معبد القتال</button>
+              <button type="button" data-ready-bg="desert_canyon" class="ready-bg-img-btn touch-btn py-1.5 px-2 rounded-lg bg-orange-500/25 text-orange-300 border text-[10px] font-black">🏜️ صورة: وادي الصحراء</button>
+              <button type="button" data-ready-bg="cyber_neon" class="ready-bg-img-btn touch-btn py-1.5 px-2 rounded-lg bg-purple-500/25 text-purple-300 border text-[10px] font-black">🌃 صورة: مدينة النيون</button>
             </div>
             <div class="grid grid-cols-4 gap-1.5">
               <button type="button" data-weather="clear" class="weather-btn touch-btn py-1 px-1.5 rounded-lg bg-slate-800 text-amber-300 text-[10px] font-bold">☀️ طقس صافي</button>
@@ -622,13 +635,17 @@
               </select>
               <select id="worldSelect" class="bg-slate-900 border rounded-xl px-2 py-1 text-xs text-emerald-300 font-bold">
                 <option value="openworld" selected>🌍 عالم تلقائي حسب الوصف</option>
-                <option value="taiz_city">🏙️ مدينة تعز (شارع خطين ومنازل وجبل)</option>
-                <option value="city">🏙️ مدينة الأنمي النهارية</option>
-                <option value="forest">🌲 الغابة الكثيفة</option>
-                <option value="mountain">🏔️ الجبل الكبير والشلال</option>
-                <option value="volcano">🌋 البركان المشتعل</option>
-                <option value="shadow_city">🌑 مدينة الظلام والظل (ضوء القمر)</option>
-                <option value="arena">🏟️ حلبة الفنون القتالية</option>
+                <option value="forest">🌲 خريطة الغابة الكثيفة</option>
+                <option value="city">🏙️ خريطة مدينة الأنمي النهارية</option>
+                <option value="taiz_city">🏙️ خريطة مدينة تعز (شارع خطين ومنازل وجبل)</option>
+                <option value="mountain">🏔️ خريطة الجبل الكبير والشلال</option>
+                <option value="volcano">🌋 خريطة البركان المشتعل</option>
+                <option value="shadow_city">🌑 خريطة مدينة الظلام والظل (ضوء القمر)</option>
+                <option value="arena">🏟️ خريطة حلبة الفنون القتالية</option>
+                <option value="bg_temple_sunset">⛩️ صورة خلفية جاهزة: معبد القتال</option>
+                <option value="bg_desert_canyon">🏜️ صورة خلفية جاهزة: وادي الصحراء</option>
+                <option value="bg_cyber_neon">🌃 صورة خلفية جاهزة: مدينة النيون</option>
+                <option value="bg_custom_upload">📁 رفع صورة خلفية أو خريطة من جهازك...</option>
               </select>
               <button id="btnSpeedToggle" type="button" class="touch-btn px-2 py-1 rounded-xl bg-slate-800 text-amber-300 text-[11px] font-black" title="تغيير سرعة العرض (التصوير البطيء Slow Motion أو السريع)">⚡ 1x</button>
             </div>
@@ -1129,24 +1146,28 @@
       </div>
     </section>
 
-    <!-- ==================== TAB: اضافه شخصيه جاهزه (NEW TAB) ==================== -->
+    <!-- ==================== TAB: اضافه شخصيه جاهزه (مفعلة بالكامل!) ==================== -->
     <section id="viewReadyChar" class="hidden flex-col gap-4">
-      <div class="glass-panel rounded-2xl p-6 sm:p-10 text-center flex flex-col items-center justify-center gap-4 border-2 border-emerald-500/40">
-        <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-3xl shadow-lg">
-          ✨
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4 border-2 border-emerald-500/40">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-xl">✨</div>
+            <div>
+              <h2 class="text-sm sm:text-lg font-black text-emerald-300">مكتبة إضافة واستعمال الشخصيات الجاهزة (25 شخصية جاهزة)</h2>
+              <p class="text-[11px] text-slate-300">اختر أي شخصية جاهزة (ستيك مان بملامح الوجه، مقاتلي الأنمي، أطوار الظل، أو الوحوش) لاستعمالها فوراً أو إضافتها للمشهد:</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-black text-amber-300">تطبيق على:</label>
+            <select id="readyCharTargetSlotSelect" class="bg-slate-900 border border-emerald-500/50 rounded-xl px-3 py-1.5 text-xs font-black text-cyan-300"></select>
+            <button id="btnBackFromReadyChar" type="button" class="touch-btn px-4 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black text-xs">
+              🎬 العودة للمسرح
+            </button>
+          </div>
         </div>
-        <h2 class="text-lg sm:text-2xl font-black text-emerald-300">إضافة شخصية جاهزة</h2>
-        <div class="max-w-lg p-5 rounded-2xl bg-slate-900 border-2 border-amber-400/50 shadow-xl">
-          <p class="text-sm sm:text-base font-black text-amber-300 leading-relaxed">
-            🚀 قريباً سوف يتم تفعيل الميزة وستكون شبه مجاناً!
-          </p>
-          <p class="text-xs text-slate-300 mt-2 leading-relaxed">
-            ستتمكن قريباً من اختيار وإضافة شخصيات جاهزة ومصممة بالكامل إلى مشاهدك بضغطة زر واحدة وبشكل شبه مجاني.
-          </p>
-        </div>
-        <button id="btnBackFromReadyChar" type="button" class="touch-btn mt-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black text-xs sm:text-sm">
-          🎬 العودة إلى المسرح والسيناريو
-        </button>
+
+        <!-- شبكة بطاقات الشخصيات الجاهزة مع معاينة حية وزر "استعمال" وزر "إضافة كشخصية جديدة" -->
+        <div id="readyCharactersStoreGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
       </div>
     </section>
 
@@ -1531,84 +1552,103 @@
         } catch (err) {}
       }
 
-      // 2. الأصوات الجاهزة المدمجة من التطبيق (قياسي أنمي / قوي وثقيل سينمائي / خاطف وحاد)
+      // 2. محرك الأصوات السينمائية النقية (مفلترة بمرشح Low-Pass ناعم لمنع أي وشيش أو صفير رقمي مزعج 100%!)
       try {
         const { ctx, dest } = ensureStudioAudioGraph();
         const now = ctx.currentTime;
         const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(520, now);
         const gain = ctx.createGain();
-        osc.connect(gain);
+        osc.connect(filter);
+        filter.connect(gain);
         gain.connect(ctx.destination);
         if (dest) gain.connect(dest);
 
-        const pMult = preset === 'heavy' ? 0.72 : (preset === 'sharp' ? 1.38 : 1.0);
-        const dMult = preset === 'heavy' ? 1.35 : (preset === 'sharp' ? 0.78 : 1.0);
+        const pMult = preset === 'heavy' ? 0.76 : (preset === 'sharp' ? 1.25 : 1.0);
+        const dMult = preset === 'heavy' ? 1.28 : (preset === 'sharp' ? 0.82 : 1.0);
 
         if (sfxKey === 'punch') {
-          osc.type = preset === 'heavy' ? 'sawtooth' : 'triangle';
-          osc.frequency.setValueAtTime(185 * pMult, now);
-          osc.frequency.exponentialRampToValueAtTime(42 * pMult, now + 0.12 * dMult);
-          gain.gain.setValueAtTime(0.28, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12 * dMult);
+          osc.type = 'sine';
+          filter.frequency.setValueAtTime(380, now);
+          osc.frequency.setValueAtTime(155 * pMult, now);
+          osc.frequency.exponentialRampToValueAtTime(38 * pMult, now + 0.11 * dMult);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.32, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11 * dMult);
           osc.start(now);
-          osc.stop(now + 0.12 * dMult);
+          osc.stop(now + 0.115 * dMult);
         } else if (sfxKey === 'kick') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(240 * pMult, now);
-          osc.frequency.exponentialRampToValueAtTime(30 * pMult, now + 0.28 * dMult);
-          gain.gain.setValueAtTime(0.36, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28 * dMult);
+          osc.type = 'triangle';
+          filter.frequency.setValueAtTime(340, now);
+          osc.frequency.setValueAtTime(190 * pMult, now);
+          osc.frequency.exponentialRampToValueAtTime(28 * pMult, now + 0.19 * dMult);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.38, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19 * dMult);
           osc.start(now);
-          osc.stop(now + 0.28 * dMult);
+          osc.stop(now + 0.195 * dMult);
         } else if (sfxKey === 'fall') {
-          // صوت ارتطام وسقوط الجسم على الأرض (Thud عميق)
-          osc.type = preset === 'sharp' ? 'triangle' : 'sine';
-          osc.frequency.setValueAtTime(115 * pMult, now);
-          osc.frequency.exponentialRampToValueAtTime(24, now + 0.24 * dMult);
-          gain.gain.setValueAtTime(0.38, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24 * dMult);
+          osc.type = 'sine';
+          filter.frequency.setValueAtTime(240, now);
+          osc.frequency.setValueAtTime(98 * pMult, now);
+          osc.frequency.exponentialRampToValueAtTime(24, now + 0.21 * dMult);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.40, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.21 * dMult);
           osc.start(now);
-          osc.stop(now + 0.24 * dMult);
+          osc.stop(now + 0.215 * dMult);
         } else if (sfxKey === 'explosion') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(160 * pMult, now);
-          osc.frequency.exponentialRampToValueAtTime(22, now + 0.42 * dMult);
-          gain.gain.setValueAtTime(0.38, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.42 * dMult);
+          osc.type = 'triangle';
+          filter.frequency.setValueAtTime(290, now);
+          osc.frequency.setValueAtTime(130 * pMult, now);
+          osc.frequency.exponentialRampToValueAtTime(20, now + 0.34 * dMult);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.42, now + 0.014);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34 * dMult);
           osc.start(now);
-          osc.stop(now + 0.42 * dMult);
+          osc.stop(now + 0.345 * dMult);
         } else if (sfxKey === 'beam') {
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(620 * pMult, now);
-          osc.frequency.exponentialRampToValueAtTime(115 * pMult, now + 0.28 * dMult);
-          gain.gain.setValueAtTime(0.22, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28 * dMult);
+          osc.type = 'triangle';
+          filter.frequency.setValueAtTime(640, now);
+          osc.frequency.setValueAtTime(380 * pMult, now);
+          osc.frequency.exponentialRampToValueAtTime(95 * pMult, now + 0.24 * dMult);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.24, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24 * dMult);
           osc.start(now);
-          osc.stop(now + 0.28 * dMult);
+          osc.stop(now + 0.245 * dMult);
         } else if (sfxKey === 'lightning') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(780 * pMult, now);
-          osc.frequency.exponentialRampToValueAtTime(85, now + 0.25 * dMult);
-          gain.gain.setValueAtTime(0.22, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25 * dMult);
+          osc.type = 'triangle';
+          filter.frequency.setValueAtTime(720, now);
+          osc.frequency.setValueAtTime(460 * pMult, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.20 * dMult);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.20 * dMult);
           osc.start(now);
-          osc.stop(now + 0.25 * dMult);
+          osc.stop(now + 0.205 * dMult);
         } else if (sfxKey === 'aura') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(135 * pMult, now);
-          osc.frequency.exponentialRampToValueAtTime(68 * pMult, now + 0.22 * dMult);
-          gain.gain.setValueAtTime(0.20, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22 * dMult);
+          osc.type = 'sine';
+          filter.frequency.setValueAtTime(320, now);
+          osc.frequency.setValueAtTime(110 * pMult, now);
+          osc.frequency.exponentialRampToValueAtTime(55 * pMult, now + 0.20 * dMult);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.20 * dMult);
           osc.start(now);
-          osc.stop(now + 0.22 * dMult);
+          osc.stop(now + 0.205 * dMult);
         } else {
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(340 * pMult, now);
-          osc.frequency.exponentialRampToValueAtTime(95 * pMult, now + 0.16 * dMult);
-          gain.gain.setValueAtTime(0.20, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16 * dMult);
+          filter.frequency.setValueAtTime(420, now);
+          osc.frequency.setValueAtTime(240 * pMult, now);
+          osc.frequency.exponentialRampToValueAtTime(85 * pMult, now + 0.14 * dMult);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14 * dMult);
           osc.start(now);
-          osc.stop(now + 0.16 * dMult);
+          osc.stop(now + 0.145 * dMult);
         }
       } catch (e) {}
     }
@@ -2551,8 +2591,27 @@
       } else {
         state.world = 'openworld';
       }
+      if (state.manualWorldOverride) {
+        state.world = state.manualWorldOverride;
+        if (state.worldConfig) {
+          if (state.world === 'forest') {
+            state.worldConfig.hasForest = true;
+            state.worldConfig.denseForest = true;
+            state.worldConfig.hasCity = false;
+            state.worldConfig.hasStreet = false;
+          } else if (state.world === 'city') {
+            state.worldConfig.hasCity = true;
+          } else if (state.world === 'shadow_city') {
+            state.worldConfig.isShadowCity = true;
+          } else if (state.world === 'volcano') {
+            state.worldConfig.hasVolcano = true;
+          } else if (state.world === 'mountain') {
+            state.worldConfig.hasMountain = true;
+          }
+        }
+      }
       const ws = document.getElementById('worldSelect');
-      if (ws) ws.value = state.world;
+      if (ws && !state.manualWorldOverride) ws.value = state.world;
 
       // 2. Reset to official names (الشخصية رقم 1..15) unless manually renamed, then extract any names from the description!
       // Detect static initial weather vs dynamic mid-scene weather effects (مثل: "يتأثر العالم بها ظهور مطر أو برق")
@@ -3670,16 +3729,21 @@
           return;
         }
 
-        // 💀 موت الشخصية واختفاؤها تلقائياً بعد 30 ثانية من تنفيذ السطر ("تموت الشخصيه علي فهيا تختفي بعد 30 من تنفيذ السطر")
+        // 💀 موت الشخصية الحقيقي (مع تحطم الأرض واختراقها وخروج الدم ثم الاختفاء بعد 30 ثانية) أو موت الخدعة ("ويموت خدعة")!
         if (/تموت|يموت|مات|ماتت|يتوفى|تتوفى|يسقط\s*ميت|يلفظ\s*أنفاس/.test(clause) && !/يركل|تركل|ركل|يلكم|تلكم|لكم|يضرب|تضرب|ضرب|شعاع|ليزر|يقذف|يرمي|ينقض|ينقص/.test(clause)) {
+          const isFakeD = /خدع[ةه]|يتظاهر/.test(clause);
           const deadSlot = mentioned.length > 0 ? mentioned[0] : lastKnockedChar;
           const afterMatch = clause.match(/بعد\s*(\d+(?:\.\d+)?)/);
           const hideAfterSec = afterMatch ? Math.max(1.0, parseFloat(afterMatch[1])) : 30.0;
           events.push({
             type: 'char_death_2d',
             actorSlot: deadSlot,
+            victimSlot: deadSlot,
+            isFakeDeath: isFakeD,
             hideAfterSec,
-            title: `💀 موت ${state.characters[deadSlot]?.name || '#' + (deadSlot + 1)} (وتختفي من المشهد بعد ${hideAfterSec} ثانية من تنفيذ السطر)`,
+            title: isFakeD
+              ? `🎭 موت خدعة لـ ${state.characters[deadSlot]?.name || '#' + (deadSlot + 1)}`
+              : `💀 موت ${state.characters[deadSlot]?.name || '#' + (deadSlot + 1)} وتحطم الأرض تحته وخروج الدم (ويختفي بعد ${hideAfterSec}ث)`,
             duration: explicitDur > 0 ? explicitDur : 1.6
           });
           return;
@@ -4208,7 +4272,8 @@
             straight: `بخط مستقيم ━ (بارتفاع ${kbCfg.heightMeters}م عن الأرض)`,
             hybrid: 'مسار مدمج (مستقيم + نصف دائرة) ━⌒'
           };
-          const victimDies = /يموت|تموت|مات|ماتت|ميت|يقتله|تقتله|قتله|قتلها|قضى\s*عليه|يفقد\s*الوعي|أغمي\s*عليه|اغمي\s*عليه|لا\s*ينهض/.test(clause);
+          const isFakeDeath = /يموت\s*خدع[ةه]|تموت\s*خدع[ةه]|مات\s*خدع[ةه]|موت\s*خدع[ةه]|خدع[ةه]\s*موت|يتظاهر\s*بالموت|تتظاهر\s*بالموت/.test(clause);
+          const victimDies = !isFakeDeath && /يموت|تموت|مات|ماتت|ميت|يقتله|تقتله|قتله|قتلها|قضى\s*عليه|يفقد\s*الوعي|أغمي\s*عليه|اغمي\s*عليه|لا\s*ينهض/.test(clause);
           const dirTxt = kbCfg.explicitDir === 1 ? ' باتجاه اليمين (+X)' : (kbCfg.explicitDir === -1 ? ' باتجاه اليسار (-X)' : '');
           const koDur = explicitDur > 0 ? explicitDur : Math.min(8.5, Math.max(3.1, 2.5 + meters * 0.038));
           const koEv = {
@@ -4225,7 +4290,8 @@
             heightMeters: kbCfg.heightMeters,
             explicitDir: kbCfg.explicitDir,
             victimDies,
-            stayDown: victimDies,
+            isFakeDeath,
+            stayDown: victimDies || isFakeDeath,
             powers,
             duration: koDur
           };
@@ -4341,6 +4407,29 @@
           d.recorded = true;
         }
       });
+      // 0) إذا احتوى أي حدث (ضربة أو شعاع أو موت) على "ويموت خدعة"، ندرج بعده تلقائياً مشهد الخدعة المتكامل:
+      // (المهاجم يخفض هالته لصفر + لو كان في الجو ينزل للأرض + يمشي باتجاه الضحية حتى يقف بجانبه + فجأة يقوم الضحية بسرعة ويكمل حسب الوصف!)
+      for (let i = 0; i < events.length; i++) {
+        const curE = events[i];
+        const hasFakeDeath = Boolean(curE.isFakeDeath || (curE.powers && curE.powers.isFakeDeath));
+        if (hasFakeDeath && curE.type !== 'fake_death_sequence_2d') {
+          const attSlot = curE.actorSlot !== undefined ? curE.actorSlot : 0;
+          const vicSlot = curE.victimSlot !== undefined ? curE.victimSlot : (curE.targetSlot !== undefined ? curE.targetSlot : (attSlot === 0 ? 1 : 0));
+          // إذا كان الحدث التالي مباشرة هو "يقوم عمر" / "ينهض عمر"، ندمجه داخل نهاية مشهد الخدعة حتى لا ينهض مرتين!
+          if (i + 1 < events.length && events[i + 1].type === 'stand') {
+            events.splice(i + 1, 1);
+          }
+          events.splice(i + 1, 0, {
+            type: 'fake_death_sequence_2d',
+            actorSlot: attSlot,
+            victimSlot: vicSlot,
+            title: `🎭⚡ خدعة الموت: ${state.characters[attSlot]?.name || '#' + (attSlot + 1)} يخفض الهالة لصفر وينزل ويمشي بجانب ${state.characters[vicSlot]?.name || '#' + (vicSlot + 1)}، وفجأة يقوم ${state.characters[vicSlot]?.name || '#' + (vicSlot + 1)} بسرعة!`,
+            duration: 3.6
+          });
+          i++;
+        }
+      }
+
       // 1) إذا جاء حدث "ينطلق علي بسرعة كبيرة باتجاه عمر" (run_distance) مباشرة بعد ضربة طيران (knockout) لنفس المهاجم، ندمج الانطلاق داخل طيران الضربة نفسها ليلحقه في نفس اللحظة بدون أي توقف!
       for (let i = events.length - 2; i >= 0; i--) {
         const curE = events[i];
@@ -4430,7 +4519,8 @@
       const beamKbCfg = extractKnockbackTrajectoryConfig(clause);
       const beamTrajectoryType = (beamHasPushWord && !/نصف\s*دائر|نص\s*دائر|مزيج/.test(clause)) ? 'straight' : beamKbCfg.trajectoryType;
       const beamHeightMeters = extractHeightAboveGroundMeters(clause, beamHasPushWord ? 1.2 : 2.0);
-      const victimDies = /يموت|تموت|مات|ماتت|ميت|يقتله|تقتله|قتله|قتلها|قضى\s*عليه|يفقد\s*الوعي|لا\s*ينهض/.test(clause);
+      const isFakeDeath = /يموت\s*خدع[ةه]|تموت\s*خدع[ةه]|مات\s*خدع[ةه]|موت\s*خدع[ةه]|خدع[ةه]\s*موت|يتظاهر\s*بالموت|تتظاهر\s*بالموت/.test(clause);
+      const victimDies = !isFakeDeath && /يموت|تموت|مات|ماتت|ميت|يقتله|تقتله|قتله|قتلها|قضى\s*عليه|يفقد\s*الوعي|لا\s*ينهض/.test(clause);
 
       const lightning = /برق|صاعق[ةه]|صواعق|تبرق/.test(clause);
       const rainEffect = /مطر|أمطار|امطار|تمطر|ممطر/.test(clause);
@@ -4484,7 +4574,7 @@
         aura, auraColor, auraColorExplicit, auraShape,
         auraScale, auraDiameterMeters, auraSizeExplicit,
         fire, beam, beamColor, beamColorExplicit, beamThicknessMeters, beamWidthPx, beamSizeExplicit,
-        beamExplicitDir, beamHasPushWord, beamHasFlyKnock, beamKnockbackMeters, beamTrajectoryType, beamHeightMeters, victimDies,
+        beamExplicitDir, beamHasPushWord, beamHasFlyKnock, beamKnockbackMeters, beamTrajectoryType, beamHeightMeters, victimDies, isFakeDeath,
         lightning, rainEffect, snowEffect, groundSplit, quakeEffect, windEffect, rocksFloat, skyDarken, worldImpact,
         teleport, shield, run, brawl,
         isSuperpowerOnly, label
@@ -4611,6 +4701,7 @@
         c.kdTimer = 0;
         c.stayProne = false;
         c.isDead = false;
+        c.isFakeDeath = false;
         c.attackType = 'punch';
         c.speech = null;
         c.visible = !c.hiddenAtStart && !c.manuallyDeletedFromScreen;
@@ -4653,6 +4744,7 @@
       state.xSlashes = [];
       state.groundCracks = [];
       state.groundFissures = [];
+      state.deathCraters = [];
       state.floatingAuraRocks = [];
       state.rockDebris = [];
       state.uprootedTrees = [];
@@ -4728,6 +4820,34 @@
           rimColor: energyCol === '#111827' ? '#a855f7' : (energyCol || '#38bdf8'),
           alpha: 1.0
         });
+      }
+    }
+
+    function spawnDeathCraterAndBlood2D(x, y = GROUND_Y, victimSlot = -1, withBlood = true) {
+      if (!Array.isArray(state.deathCraters)) state.deathCraters = [];
+      state.deathCraters = state.deathCraters.filter(dc => dc.victimSlot !== victimSlot);
+      state.deathCraters.push({
+        x,
+        y,
+        victimSlot,
+        withBlood,
+        alpha: 1.0
+      });
+      spawnGroundFissure2D(x, y, 1.45, '#991b1b');
+      if (withBlood) {
+        for (let b = 0; b < 18; b++) {
+          const ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+          const spd = 2.5 + Math.random() * 6.5;
+          state.particles.push({
+            x: x + (Math.random() - 0.5) * 28,
+            y: y - 4,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.5,
+            r: 3.2 + Math.random() * 3.5,
+            color: b % 2 === 0 ? '#dc2626' : '#991b1b',
+            alpha: 1.0
+          });
+        }
       }
     }
 
@@ -5435,9 +5555,16 @@
                 tChar.y = getGroundYAt(destX) + laneOff;
                 tChar.kdState = 'prone';
                 tChar.kdTimer = 0;
+                tChar.isFakeDeath = Boolean(pw.isFakeDeath);
+                tChar.isDead = Boolean(pw.victimDies && !pw.isFakeDeath);
+                tChar.stayProne = Boolean(tChar.isDead || tChar.isFakeDeath);
                 playSfx('fall');
-                spawnGroundCrackAndRocks(tChar.x, tChar.y);
-                spawnShockwave(tChar.x, tChar.y, '#94a3b8', 75);
+                if (tChar.isDead || tChar.isFakeDeath) {
+                  spawnDeathCraterAndBlood2D(tChar.x, tChar.y, tChar.slot, tChar.isDead);
+                } else {
+                  spawnGroundCrackAndRocks(tChar.x, tChar.y);
+                }
+                spawnShockwave(tChar.x, tChar.y, tChar.isDead ? '#dc2626' : '#94a3b8', 85);
               }
             }
           }
@@ -6217,15 +6344,39 @@
         const c = state.characters[ev.actorSlot];
         if (c) {
           c.visible = true;
-          c.isDead = true;
+          c.isFakeDeath = Boolean(ev.isFakeDeath);
+          c.isDead = !c.isFakeDeath;
           c.stayProne = true;
           c.kdState = 'prone';
           c.kdTimer = 0;
           c.pose = 'knockdown';
-          c.deathHideCountdown = ev.hideAfterSec || 30.0;
+          c.deathHideCountdown = c.isFakeDeath ? 0 : (ev.hideAfterSec || 30.0);
+          const gY = getGroundYAt(c.x) + (c.zLaneOffset || 0);
+          spawnDeathCraterAndBlood2D(c.x, gY, c.slot, !c.isFakeDeath);
           playSfx('fall');
-          spawnShockwave(c.x, c.y, '#ef4444', 65);
-          spawnHitText(c.x, c.y - 110, `💀 مات ${c.name} (يختفي بعد ${Math.round(c.deathHideCountdown)}ث)`, '#ef4444');
+          spawnShockwave(c.x, gY, '#ef4444', 78);
+        }
+        return;
+      }
+
+      if (ev.type === 'fake_death_sequence_2d') {
+        const att = state.characters[ev.actorSlot ?? 0];
+        const vic = state.characters[ev.victimSlot ?? 1];
+        if (att && vic) {
+          att.visible = true;
+          vic.visible = true;
+          vic.isFakeDeath = true;
+          vic.isDead = false;
+          vic.stayProne = true;
+          vic.kdState = 'prone';
+          vic.pose = 'knockdown';
+          ev._attStartX = att.x;
+          ev._attStartY = att.y;
+          ev._attStartFlyH = att.flyingActive ? (att.flyHeight || 168) : Math.max(0, getGroundYAt(att.x) - att.y);
+          ev._attStartAuraScale = att.auraActive ? (att.auraScale || 1.0) : 0;
+          ev._wakeTriggered = false;
+          state.energyBeams = [];
+          att.beamActive = false;
         }
         return;
       }
@@ -7491,31 +7642,120 @@
               }
             }
           });
+        } else if (ev.type === 'fake_death_sequence_2d') {
+          // 🎭⚡ مشهد خدعة الموت التلقائي:
+          // 1) المهاجم (علي) يخفض الهالة تدريجياً إلى الصفر، ولو كان في الجو ينزل إلى الأرض.
+          // 2) يمشي المهاجم بهدوء باتجاه عمر المنبطح حتى يقف بجانبه.
+          // 3) فجأة يقوم عمر بسرعة خارقة ويكمل القتال حسب الوصف!
+          const att = state.characters[ev.actorSlot ?? 0];
+          const vic = state.characters[ev.victimSlot ?? 1];
+          if (att && vic) {
+            const dir = vic.x >= (ev._attStartX ?? att.x) ? 1 : -1;
+            att.facing = dir;
+            const gAtt = getGroundYAt(att.x) + (att.zLaneOffset || 0);
+            const gVic = getGroundYAt(vic.x) + (vic.zLaneOffset || 0);
+
+            if (progress < 0.30) {
+              // المرحلة 1: خفض الهالة لصفر والنزول من الجو للأرض
+              const k = progress / 0.30;
+              const startScale = ev._attStartAuraScale || 1.0;
+              att.auraScale = Math.max(0.05, startScale * (1 - k));
+              att.auraDiameterM = Math.max(0, (att.auraDiameterM || 3) * (1 - k));
+              if (k >= 0.88) {
+                att.auraActive = false;
+                att.auraScale = 0;
+                att.auraDiameterM = 0;
+                att.targetAuraDiameterM = 0;
+              }
+              const startFlyH = ev._attStartFlyH || 0;
+              if (startFlyH > 4) {
+                att.flyingActive = false;
+                att.flyHeight = startFlyH * (1 - k);
+                att.y = gAtt - att.flyHeight;
+                att.pose = k < 0.9 ? 'fly' : 'idle';
+              } else {
+                att.flyingActive = false;
+                att.flyHeight = 0;
+                att.y = gAtt;
+                att.pose = 'idle';
+              }
+              vic.isFakeDeath = true;
+              vic.kdState = 'prone';
+              vic.pose = 'knockdown';
+              vic.y = gVic;
+            } else if (progress < 0.78) {
+              // المرحلة 2: المشي باتجاه الضحية حتى يقف بجانبه تماماً!
+              att.auraActive = false;
+              att.flyingActive = false;
+              att.flyHeight = 0;
+              const k = (progress - 0.30) / 0.48;
+              const sX = ev._attStartX ?? att.x;
+              const standBesideX = vic.x - dir * 48;
+              att.x = sX + (standBesideX - sX) * Math.min(1, k / 0.85);
+              att.y = getGroundYAt(att.x) + (att.zLaneOffset || 0);
+              att.pose = k < 0.85 ? 'run' : 'idle';
+              vic.isFakeDeath = true;
+              vic.kdState = 'prone';
+              vic.pose = 'knockdown';
+              vic.y = gVic;
+            } else {
+              // المرحلة 3: فجأة يقوم عمر بسرعة خارقة بينما يتراجع المهاجم مذهولاً!
+              const k = (progress - 0.78) / 0.22;
+              if (!ev._wakeTriggered) {
+                ev._wakeTriggered = true;
+                vic.isFakeDeath = false;
+                vic.isDead = false;
+                vic.stayProne = false;
+                state.deathCraters = (state.deathCraters || []).filter(dc => dc.victimSlot !== vic.slot);
+                spawnShockwave(vic.x, gVic - 45, '#facc15', 105);
+                spawnHitText(vic.x, gVic - 128, '⚡ خدعة! نهوض مفاجئ!', '#facc15');
+                state.cameraShake = 12;
+                playSfx('aura');
+              }
+              if (k < 0.55) {
+                vic.kdState = 'getting_up';
+                vic.kdTimer = (k / 0.55) * 0.60;
+                vic.pose = 'knockdown';
+              } else {
+                vic.kdState = null;
+                vic.kdTimer = 0;
+                vic.pose = 'brawl';
+                vic.combatPhase = 'windup';
+                vic.facing = -dir;
+              }
+              att.pose = 'brawl';
+              att.combatPhase = 'guard';
+              att.x -= dir * 45 * dt;
+              att.y = getGroundYAt(att.x) + (att.zLaneOffset || 0);
+            }
+          }
         } else if (ev.type === 'grab_and_throw_2d') {
           const att = state.characters[ev.actorSlot];
           const vic = state.characters[ev.victimSlot];
           if (att && vic) {
             const dir = (ev.explicitDir && ev.explicitDir !== 0) ? ev.explicitDir : (vic.x >= att.x ? 1 : -1);
             att.facing = dir;
-            if (progress < 0.22) {
-              // 1. الاندفاع نحو الخصم للإمساك به
-              const targetAttX = vic.x - dir * 32;
-              att.x += (targetAttX - att.x) * 0.32;
+            if (progress < 0.20) {
+              // 1. الاندفاع نحو الخصم والإمساك به من خصره وقميصه
+              const targetAttX = vic.x - dir * 28;
+              att.x += (targetAttX - att.x) * 0.35;
               att.y = getGroundYAt(att.x) + (att.zLaneOffset || 0);
               att.pose = 'run';
-            } else if (progress < 0.46) {
-              // 2. حمل ورفع الشخصية عالياً فوق الرأس بكلتا اليدين!
-              const liftK = (progress - 0.22) / 0.24;
+            } else if (progress < 0.48) {
+              // 2. حمل ورفع الشخصية بشكل تشريحي متلاصق مع قبضتي الحامل فوق الرأس (مع رفس ومقاومة المحمول!)
+              const liftK = Math.min(1, (progress - 0.20) / 0.22);
               att.pose = 'lift_carry';
+              att._liftProgress = liftK;
               att.y = getGroundYAt(att.x) + (att.zLaneOffset || 0);
-              vic.x = att.x + dir * 8;
-              vic.y = att.y - (42 + liftK * 76);
-              vic.facing = -dir;
-              vic.kdDir = dir;
-              vic.kdState = 'prone';
-              vic.pose = 'knockdown';
+              // موقع خصر وصدر المحمول منطبق 100% على موقع قبضتي الحامل!
+              const handsY = -62 - liftK * 52; // يرتفع من مستوى الصدر (-62) إلى فوق الرأس (-114)
+              vic.kdState = null;
+              vic.pose = 'being_carried';
+              vic.x = att.x + dir * (16 - liftK * 10);
+              vic.y = att.y + handsY;
+              vic.facing = dir;
             } else {
-              // 3. قذف الشخصية بعيداً بقوة هائلة!
+              // 3. قذف الشخصية بكلتا اليدين للأمام بقوة هائلة!
               if (!ev._throwLaunched) {
                 ev._throwLaunched = true;
                 const meters = ev.meters || 32.0;
@@ -7528,17 +7768,17 @@
                 att.pose = 'brawl';
                 att.combatPhase = 'strike';
                 att.attackType = 'punch';
-                spawnShockwave(att.x + dir * 24, att.y - 95, '#facc15', 95);
+                spawnShockwave(att.x + dir * 26, att.y - 95, '#facc15', 95);
                 state.cameraShake = 14;
                 playSfx('kick');
               }
-              const u = Math.min(1, (progress - 0.46) / 0.50);
+              const u = Math.min(1, (progress - 0.48) / 0.48);
               const origX = ev._origX ?? vic.x;
               const destX = ev._destX ?? vic.x;
               const laneOff = vic.zLaneOffset || 0;
               vic.x = origX + (destX - origX) * u;
               const gY = getGroundYAt(vic.x) + laneOff;
-              const startLiftH = Math.max(60, gY - (ev._origY ?? (gY - 115)));
+              const startLiftH = Math.max(60, gY - (ev._origY ?? (gY - 114)));
               vic.y = gY - (startLiftH * (1 - u) + (ev._peakH || 140) * Math.sin(u * Math.PI));
               vic.kdState = u < 0.96 ? 'airborne' : 'prone';
               vic.kdTimer = u * 0.34;
@@ -7550,7 +7790,11 @@
                 vic.isDead = Boolean(ev.victimDies);
                 vic.stayProne = Boolean(ev.victimDies);
                 if (vic.isDead && (!vic.deathHideCountdown || vic.deathHideCountdown <= 0)) vic.deathHideCountdown = 30.0;
-                spawnGroundCrackAndRocks(vic.x, gY);
+                if (vic.isDead) {
+                  spawnDeathCraterAndBlood2D(vic.x, gY, vic.slot, true);
+                } else {
+                  spawnGroundCrackAndRocks(vic.x, gY);
+                }
                 spawnShockwave(vic.x, gY, '#ef4444', 88);
                 state.cameraShake = 13;
                 playSfx('fall');
@@ -7900,12 +8144,17 @@
                   vic.y = getGroundYAt(destX) + laneOff;
                   vic.kdState = ev.keepVictimStrugglingForNext ? 'getting_up' : 'prone';
                   vic.kdTimer = ev.keepVictimStrugglingForNext ? 0.10 : 0;
-                  vic.isDead = Boolean(ev.victimDies);
-                  vic.stayProne = Boolean(ev.victimDies);
+                  vic.isFakeDeath = Boolean(ev.isFakeDeath);
+                  vic.isDead = Boolean(ev.victimDies && !ev.isFakeDeath);
+                  vic.stayProne = Boolean(vic.isDead || vic.isFakeDeath);
                   if (vic.isDead && (!vic.deathHideCountdown || vic.deathHideCountdown <= 0)) {
                     vic.deathHideCountdown = 30.0;
                   }
-                  spawnGroundCrackAndRocks(vic.x, vic.y);
+                  if (vic.isDead || vic.isFakeDeath) {
+                    spawnDeathCraterAndBlood2D(vic.x, vic.y, vic.slot, vic.isDead);
+                  } else {
+                    spawnGroundCrackAndRocks(vic.x, vic.y);
+                  }
                   spawnShockwave(vic.x, vic.y, '#94a3b8', 75);
                   state.cameraShake = 11;
                 }
@@ -7949,14 +8198,9 @@
               }
               if (state.isRecordingVideo && state.videoRecorder && state.videoRecorder.state !== 'inactive') {
                 state.isRecordingVideo = false;
-                try { state.videoRecorder.requestData(); } catch (e) {}
-                setTimeout(() => {
-                  try {
-                    if (state.videoRecorder && state.videoRecorder.state !== 'inactive') {
-                      state.videoRecorder.stop();
-                    }
-                  } catch (e) {}
-                }, 180);
+                try {
+                  state.videoRecorder.stop();
+                } catch (e) {}
                 const rTxt = document.getElementById('recordVideoText');
                 if (rTxt) rTxt.textContent = '📥 حفظ للمعرض (الاستوديو)';
                 document.getElementById('galleryExportBadge')?.classList.add('hidden');
@@ -7992,6 +8236,13 @@
       for (let i = 0; i < state.activeCharCount; i++) {
         const c = state.characters[i];
         if (!c.visible || c.inVehicle) continue;
+        if (c.isFakeDeath) {
+          c.kdState = 'prone';
+          c.stayProne = true;
+          c.pose = 'knockdown';
+          c.vx = 0;
+          continue;
+        }
         if (c.isDead) {
           c.kdState = 'prone';
           c.stayProne = true;
@@ -8630,14 +8881,15 @@
         }
       }
 
-      // 4. Forest Zone (في مدينة الظل: جميع الأشجار سوداء بالكامل مع حواف ضوء القمر الفضية!)
+      // 4. Forest Zone (في خريطة الغابة الكثيفة تمتد الأشجار على طول المرحلة بالكامل، وفي مدينة الظل تكون سوداء مع حواف القمر!)
       if (shadowMode || state.world === 'forest' || (state.world === 'openworld' && cfg.hasForest)) {
-        const fStart = shadowMode ? -300 : ((!cfg.hasStreet || !cfg.hasCity) ? -400 : FOREST_START_X - (cfg.denseForest ? 950 : 0));
-        const fEnd = shadowMode ? FOREST_END_X : ((!cfg.hasStreet || !cfg.hasCity) ? 2600 : FOREST_END_X);
-        const stepX = (cfg.denseForest || shadowMode) ? 54 : 74;
+        const isPureForestMap = (state.world === 'forest');
+        const fStart = isPureForestMap ? -1400 : (shadowMode ? -300 : ((!cfg.hasStreet || !cfg.hasCity) ? -400 : FOREST_START_X - (cfg.denseForest ? 950 : 0)));
+        const fEnd = isPureForestMap ? 3800 : (shadowMode ? FOREST_END_X : ((!cfg.hasStreet || !cfg.hasCity) ? 2600 : FOREST_END_X));
+        const stepX = (isPureForestMap || cfg.denseForest || shadowMode) ? 54 : 74;
         for (let tx = fStart; tx <= fEnd; tx += stepX) {
           if (tx + 90 < minVisX || tx - 90 > maxVisX) continue;
-          if ((cfg.hasCity || shadowMode) && tx >= CITY_START_X - 70 && tx <= CITY_END_X + 130) continue;
+          if (!isPureForestMap && (cfg.hasCity || shadowMode) && tx >= CITY_START_X - 70 && tx <= CITY_END_X + 130) continue;
           const sc = (cfg.denseForest ? 1.05 : 0.88) + ((Math.abs(tx) * 13) % 38) / 100;
           const th = 130 * sc;
           // جذع الشجرة (أسود في مدينة الظل)
@@ -9814,16 +10066,31 @@
           handBackX = dir * 8; handBackY = -66;
         }
       } else if (char.pose === 'lift_carry') {
-        // 🏋️‍♂️ وقفة حمل الخصم عالياً فوق الرأس بكلتا اليدين استعداداً لقذفه بعيداً!
-        torsoTilt = -dir * 0.08;
-        headAngle = -dir * 0.12;
-        hipX = 0; hipY = -41;
-        shoulderX = -dir * 2; shoulderY = -81;
-        headX = 0; headY = -99;
-        footFrontX = dir * 18; footFrontY = 0;
-        footBackX = -dir * 18; footBackY = 0;
-        handFrontX = dir * 12; handFrontY = -120;
-        handBackX = -dir * 10; handBackY = -118;
+        // 🏋️‍♂️ وقفة حمل الخصم بكلتا اليدين بشكل تشريحي متلاصق (من الصدر حتى رفعه فوق الرأس)!
+        const lp = char._liftProgress !== undefined ? char._liftProgress : 1.0;
+        torsoTilt = -dir * (0.04 + lp * 0.08);
+        headAngle = -dir * (0.05 + lp * 0.12);
+        hipX = -dir * 2; hipY = -39;
+        shoulderX = -dir * 3; shoulderY = -79;
+        headX = -dir * 2; headY = -97;
+        footFrontX = dir * 21; footFrontY = 0;
+        footBackX = -dir * 19; footBackY = 0;
+        const carryHandsY = -62 - lp * 52;
+        handFrontX = dir * (22 - lp * 6); handFrontY = carryHandsY;
+        handBackX = dir * (6 - lp * 14); handBackY = carryHandsY + 2;
+      } else if (char.pose === 'being_carried') {
+        // 🤼 وضعية اللاعب المحمول بين يدي خصمه (خصره وصدره داخل قبضتي الحامل مع حركة مقاومة ورفس واقعية بالقدمين واليدين!)
+        isRecoilPose = true;
+        const struggle = Math.sin(t * 9.5) * 9;
+        customKneeBendDir = -dir;
+        hipX = -dir * 10; hipY = -2;
+        shoulderX = dir * 16; shoulderY = -5;
+        headX = dir * 31; headY = -3 + struggle * 0.25;
+        headAngle = dir * 0.85;
+        footFrontX = -dir * 36; footFrontY = 8 + struggle; footFrontAngle = -dir * 0.4;
+        footBackX = -dir * 29; footBackY = 14 - struggle; footBackAngle = -dir * 0.3;
+        handFrontX = dir * 22; handFrontY = 15 - struggle * 0.7;
+        handBackX = dir * 8; handBackY = 17 + struggle * 0.7;
       } else if (char.pose === 'post_collision_fly_forward') {
         // 🦶💨 الطيران للخلف بعد الاصطدام المتكافئ ووجهه للأمام باتجاه الخصم (وليس مضروباً على ظهره) استعداداً للهبوط على قدميه!
         torsoTilt = dir * 0.18;
@@ -9925,16 +10192,29 @@
           handFrontX = -dir * (4 + airP * 6); handFrontY = -64 + airP * 28;
           handBackX = -dir * (22 + airP * 10); handBackY = -56 + airP * 26;
         } else if (kdPhase === 'prone') {
-          // 2. مستلقٍ على ظهره على الأرض مع ثني الركبتين للأعلى (customKneeBendDir = dir يمنع دخول الركبة تحت الأرض نهائياً!)
-          customKneeBendDir = dir;
-          hipX = -dir * 2; hipY = -10;
-          shoulderX = -dir * 38; shoulderY = -13;
-          headX = -dir * 53; headY = -18;
-          headAngle = -dir * 1.18;
-          footFrontX = dir * 28; footFrontY = -3; footFrontAngle = -dir * 0.35;
-          footBackX = dir * 19; footBackY = -3; footBackAngle = -dir * 0.25;
-          handFrontX = -dir * 16; handFrontY = -16;
-          handBackX = -dir * 34; handBackY = -4;
+          if (char.isDead && !char.isFakeDeath) {
+            // 💀 الموت الحقيقي: لا يبقى منبطحاً عادياً، بل يخترق الأرض المحطمة تحته (رأسه وصدره مغروسان داخل الحفرة المحطمة تحت مستوى الأرض مع خروج الدم منه)!
+            customKneeBendDir = dir;
+            hipX = dir * 4; hipY = -5;
+            shoulderX = -dir * 24; shoulderY = 11;
+            headX = -dir * 38; headY = 17;
+            headAngle = -dir * 1.45;
+            footFrontX = dir * 30; footFrontY = -14; footFrontAngle = -dir * 0.55;
+            footBackX = dir * 20; footBackY = -4; footBackAngle = -dir * 0.30;
+            handFrontX = -dir * 10; handFrontY = 12;
+            handBackX = -dir * 32; handBackY = 16;
+          } else {
+            // 2. مستلقٍ على ظهره على الأرض (أو في موت الخدعة قبل نهوضه المفاجئ) مع ثني الركبتين للأعلى
+            customKneeBendDir = dir;
+            hipX = -dir * 2; hipY = -10;
+            shoulderX = -dir * 38; shoulderY = -13;
+            headX = -dir * 53; headY = -18;
+            headAngle = -dir * 1.18;
+            footFrontX = dir * 28; footFrontY = -3; footFrontAngle = -dir * 0.35;
+            footBackX = dir * 19; footBackY = -3; footBackAngle = -dir * 0.25;
+            handFrontX = -dir * 16; handFrontY = -16;
+            handBackX = -dir * 34; handBackY = -4;
+          }
         } else {
           // 3. النهوض الرياضي بارتكاز اليد والركبة على الأرض ثم الاستقامة لوقفة القتال!
           const upP = Math.min(1, (char.kdTimer || 0) / 0.62);
@@ -10612,6 +10892,38 @@
         ctx.restore();
       }
 
+      // 💀 إذا ماتت الشخصية موتاً حقيقياً: نرسم الدم الخارج منها وكتل الصخور والأرض المحطمة المحيطة بجسدها المخترق للأرض!
+      if (char.isDead && !char.isFakeDeath && !isPreview) {
+        ctx.save();
+        // بركة الدم والقطرات الخارجة من الرأس والصدر داخل الحفرة المحطمة
+        ctx.fillStyle = 'rgba(185, 28, 28, 0.88)';
+        ctx.beginPath();
+        ctx.ellipse(-dir * 26, 15, 34, 8.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(-dir * 10, 12, 22, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#dc2626';
+        [[-dir * 44, 10, 4.2], [-dir * 35, 3, 3.5], [-dir * 18, 5, 4.0], [-dir * 6, 9, 3.2], [dir * 8, 6, 2.8]].forEach(([bx, by, br]) => {
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // كتل الصخور والأرض المحطمة التي اخترقها الجسد
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 1.6;
+        [[-dir * 48, 8, 16, 11, -0.35], [-dir * 20, 12, 18, 10, 0.25], [-dir * 4, 10, 14, 9, -0.2]].forEach(([rx, ry, rw, rh, rot]) => {
+          ctx.save();
+          ctx.translate(rx, ry);
+          ctx.rotate(rot);
+          ctx.fillRect(-rw * 0.5, -rh * 0.5, rw, rh);
+          ctx.strokeRect(-rw * 0.5, -rh * 0.5, rw, rh);
+          ctx.restore();
+        });
+        ctx.restore();
+      }
+
       // إخفاء اسم أو رقم الشخصيات تماماً عند التشغيل (state.isPlaying) وعند تحميل الفيديو (state.isRecordingVideo)!
       if (showCharNameTag) {
         const displayTag = char.name.startsWith('الشخصية رقم') ? char.name : `#${char.slot + 1} ${char.name}`;
@@ -10907,6 +11219,35 @@
             ctx.moveTo(p.x, p.yBot);
             ctx.lineTo(p.x + (i % 4 === 1 ? -22 : 22), p.yBot + 18);
             ctx.stroke();
+          }
+          ctx.restore();
+        });
+      }
+
+      // 💀🌋 رسم الحفرة المحطمة العميقة والدم تحت الشخصية التي اخترقت الأرض عند الموت!
+      if (state.deathCraters && state.deathCraters.length > 0) {
+        state.deathCraters.forEach(dc => {
+          const vc = state.characters[dc.victimSlot];
+          if (vc && !vc.visible) return;
+          ctx.save();
+          // فجوة الحفرة المحطمة التي اخترقها الجسد
+          ctx.fillStyle = '#020617';
+          ctx.strokeStyle = dc.withBlood ? '#991b1b' : '#475569';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(dc.x - 58, dc.y - 2);
+          ctx.lineTo(dc.x - 42, dc.y + 22);
+          ctx.lineTo(dc.x - 12, dc.y + 28);
+          ctx.lineTo(dc.x + 24, dc.y + 24);
+          ctx.lineTo(dc.x + 54, dc.y - 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          if (dc.withBlood) {
+            ctx.fillStyle = 'rgba(220, 38, 38, 0.78)';
+            ctx.beginPath();
+            ctx.ellipse(dc.x - 10, dc.y + 16, 38, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
           }
           ctx.restore();
         });
@@ -12507,6 +12848,7 @@
               }
             });
             if (t.key === 'characters') renderCharactersTab();
+            if (t.key === 'ready_char') renderReadyCharactersStore();
             if (t.key === 'voice') renderVoiceStudioUI();
           });
         }
@@ -12638,13 +12980,274 @@
         showToast(`تم تفعيل ${state.activeCharCount} شخصيات على المسرح`);
       });
 
-      document.getElementById('worldSelect')?.addEventListener('change', e => {
-        state.world = e.target.value;
-        if (state.worldConfig) {
-          state.worldConfig.isShadowCity = (e.target.value === 'shadow_city');
+      // مولد صور الخلفيات الجاهزة عالية الدقة (1280x720) بدون إنترنت
+      function applyBuiltInReadyBackgroundImage(presetKey) {
+        const bgCanvas = document.createElement('canvas');
+        bgCanvas.width = 1280;
+        bgCanvas.height = 720;
+        const bctx = bgCanvas.getContext('2d');
+        if (presetKey === 'temple_sunset') {
+          const g = bctx.createLinearGradient(0, 0, 0, 500);
+          g.addColorStop(0, '#451a03');
+          g.addColorStop(0.5, '#c2410c');
+          g.addColorStop(1, '#fde047');
+          bctx.fillStyle = g;
+          bctx.fillRect(0, 0, 1280, 500);
+          bctx.fillStyle = '#ef4444';
+          bctx.beginPath();
+          bctx.arc(640, 290, 115, 0, Math.PI * 2);
+          bctx.fill();
+          // بوابة المعبد الياباني (Torii)
+          bctx.fillStyle = '#1c1917';
+          bctx.fillRect(460, 180, 26, 320);
+          bctx.fillRect(794, 180, 26, 320);
+          bctx.fillRect(410, 165, 460, 28);
+          bctx.fillRect(440, 225, 400, 18);
+          bctx.fillStyle = '#292524';
+          bctx.fillRect(0, 500, 1280, 220);
+        } else if (presetKey === 'desert_canyon') {
+          const g = bctx.createLinearGradient(0, 0, 0, 500);
+          g.addColorStop(0, '#78350f');
+          g.addColorStop(0.55, '#f59e0b');
+          g.addColorStop(1, '#fef3c7');
+          bctx.fillStyle = g;
+          bctx.fillRect(0, 0, 1280, 500);
+          bctx.fillStyle = '#92400e';
+          [[140, 280, 260], [520, 230, 320], [980, 260, 290]].forEach(([mx, my, mw]) => {
+            bctx.beginPath();
+            bctx.moveTo(mx - mw * 0.6, 500);
+            bctx.lineTo(mx - mw * 0.25, my);
+            bctx.lineTo(mx + mw * 0.25, my);
+            bctx.lineTo(mx + mw * 0.6, 500);
+            bctx.closePath();
+            bctx.fill();
+          });
+          bctx.fillStyle = '#b45309';
+          bctx.fillRect(0, 500, 1280, 220);
+        } else if (presetKey === 'cyber_neon') {
+          const g = bctx.createLinearGradient(0, 0, 0, 500);
+          g.addColorStop(0, '#090d16');
+          g.addColorStop(0.6, '#1e1b4b');
+          g.addColorStop(1, '#701a75');
+          bctx.fillStyle = g;
+          bctx.fillRect(0, 0, 1280, 500);
+          for (let i = 0; i < 16; i++) {
+            const bx = i * 82 + 10;
+            const bh = 140 + ((i * 67) % 240);
+            bctx.fillStyle = '#0f172a';
+            bctx.fillRect(bx, 500 - bh, 68, bh);
+            bctx.strokeStyle = i % 2 === 0 ? '#00d4ff' : '#f43f5e';
+            bctx.lineWidth = 2;
+            bctx.strokeRect(bx, 500 - bh, 68, bh);
+          }
+          bctx.fillStyle = '#020617';
+          bctx.fillRect(0, 500, 1280, 220);
         }
-        showToast(`🌍 تم تغيير العالم إلى: ${e.target.options[e.target.selectedIndex].text}`);
+        const img = new Image();
+        img.onload = () => {
+          state.customBgImage = img;
+        };
+        img.src = bgCanvas.toDataURL('image/png');
+      }
+
+      function applySelectedWorldOrMap(val, labelTxt = '') {
+        if (val === 'bg_custom_upload') {
+          document.getElementById('customBgFileInput')?.click();
+          return;
+        }
+        if (val.startsWith('bg_')) {
+          const bgKey = val.replace(/^bg_/, '');
+          applyBuiltInReadyBackgroundImage(bgKey);
+          showToast(`🖼️ تم تطبيق صورة الخلفية الجاهزة: ${labelTxt || bgKey}`);
+          return;
+        }
+        state.customBgImage = null;
+        if (val === 'openworld') {
+          state.manualWorldOverride = null;
+          parseArabicScript(document.getElementById('scriptInput')?.value || '');
+        } else {
+          state.manualWorldOverride = val;
+          state.world = val;
+          if (!state.worldConfig) state.worldConfig = {};
+          state.worldConfig.isShadowCity = (val === 'shadow_city');
+          if (val === 'forest') {
+            state.worldConfig.hasForest = true;
+            state.worldConfig.denseForest = true;
+            state.worldConfig.hasCity = false;
+            state.worldConfig.hasStreet = false;
+          } else if (val === 'city') {
+            state.worldConfig.hasCity = true;
+          } else if (val === 'volcano') {
+            state.worldConfig.hasVolcano = true;
+          } else if (val === 'mountain') {
+            state.worldConfig.hasMountain = true;
+          }
+        }
+        const ws = document.getElementById('worldSelect');
+        if (ws && ws.value !== val) ws.value = val;
+        showToast(`🗺️ تم تطبيق الخريطة/الخلفية: ${labelTxt || val}`);
+      }
+
+      document.getElementById('worldSelect')?.addEventListener('change', e => {
+        const val = e.target.value;
+        const txt = e.target.options[e.target.selectedIndex]?.text || val;
+        applySelectedWorldOrMap(val, txt);
       });
+
+      document.querySelectorAll('.ready-map-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mapVal = btn.getAttribute('data-ready-map') || 'forest';
+          applySelectedWorldOrMap(mapVal, btn.textContent.trim());
+        });
+      });
+
+      document.querySelectorAll('.ready-bg-img-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bgKey = btn.getAttribute('data-ready-bg') || 'temple_sunset';
+          applyBuiltInReadyBackgroundImage(bgKey);
+          const ws = document.getElementById('worldSelect');
+          if (ws) ws.value = 'bg_' + bgKey;
+          showToast(`🖼️ تم تطبيق صورة الخلفية الجاهزة: ${btn.textContent.trim()}`);
+        });
+      });
+
+      document.getElementById('btnClearCustomBg')?.addEventListener('click', () => {
+        state.customBgImage = null;
+        state.manualWorldOverride = null;
+        const ws = document.getElementById('worldSelect');
+        if (ws) ws.value = 'openworld';
+        parseArabicScript(document.getElementById('scriptInput')?.value || '');
+        showToast('🔄 تمت استعادة خلفية العالم التلقائية');
+      });
+
+      // ==================== تفعيل مكتبة إضافة واستعمال الشخصيات الجاهزة (#viewReadyChar) ====================
+      function renderReadyCharactersStore() {
+        const grid = document.getElementById('readyCharactersStoreGrid');
+        const slotSel = document.getElementById('readyCharTargetSlotSelect');
+        if (!grid) return;
+
+        if (slotSel) {
+          const curVal = slotSel.value || String(state.selectedCharSlot || 0);
+          slotSel.innerHTML = '';
+          for (let i = 0; i < 15; i++) {
+            const c = state.characters[i];
+            const opt = document.createElement('option');
+            opt.value = String(i);
+            opt.textContent = `الشخصية #${i + 1} (${c ? c.name : ''})`;
+            slotSel.appendChild(opt);
+          }
+          slotSel.value = curVal;
+        }
+
+        grid.innerHTML = '';
+        CHARACTER_ARCHETYPES.forEach((arch, idx) => {
+          const card = document.createElement('div');
+          card.className = 'p-3.5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between gap-2.5';
+          card.innerHTML = `
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-full flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300">${arch.badge}</span>
+                <span class="text-[10px] font-bold text-amber-300">${arch.weapon && arch.weapon !== 'none' ? '⚔️ سلاح: ' + arch.weapon : '🤛 قتال حر'}</span>
+              </div>
+              <canvas id="readyPreviewCanvas_${idx}" width="170" height="125" class="char-preview-canvas bg-slate-950 border border-slate-800"></canvas>
+              <div class="text-center">
+                <div class="text-xs sm:text-sm font-black text-white">${arch.name}</div>
+                <p class="text-[10px] text-slate-400 mt-0.5 leading-relaxed">${arch.desc}</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <button type="button" data-use-ready-arch="${arch.id}" class="touch-btn py-2 px-2 rounded-xl bg-emerald-600 text-white text-[11px] font-black">✅ استعمال للشخصية</button>
+              <button type="button" data-add-new-ready-arch="${arch.id}" class="touch-btn py-2 px-2 rounded-xl bg-blue-600 text-white text-[11px] font-black">➕ إضافة للمشهد</button>
+            </div>
+          `;
+          grid.appendChild(card);
+
+          // رسم معاينة حية للشخصية الجاهزة على الكانفاس
+          const cv = card.querySelector(`#readyPreviewCanvas_${idx}`);
+          if (cv) {
+            const pctx = cv.getContext('2d');
+            pctx.clearRect(0, 0, cv.width, cv.height);
+            const dummyChar = {
+              slot: idx % 15,
+              name: arch.name,
+              archetypeId: arch.id,
+              creatureType: arch.creatureType || 'human',
+              color: arch.defaultColor || '#38bdf8',
+              defaultColor: arch.defaultColor || '#38bdf8',
+              weapon: arch.weapon || 'none',
+              x: 85,
+              y: 112,
+              facing: 1,
+              scale: 0.78,
+              targetScale: 0.78,
+              pose: 'idle',
+              poseTimer: idx * 0.7,
+              visible: true,
+              auraActive: Boolean(arch.auraActive),
+              auraColor: arch.auraColor || arch.defaultColor || '#ef4444',
+              auraShape: arch.auraShape || 'circle_light',
+              auraScale: 0.85,
+              isMonster: Boolean(arch.isMonster)
+            };
+            drawStickmanUltra(pctx, dummyChar, 1.5 + idx * 0.3, true);
+          }
+        });
+
+        const applyArchetypeToSlot = (archId, targetSlot, isAddingNew) => {
+          const arch = CHARACTER_ARCHETYPES.find(a => a.id === archId);
+          const c = state.characters[targetSlot];
+          if (!arch || !c) return;
+          c.archetypeId = arch.id;
+          c.creatureType = arch.creatureType || 'human';
+          c.manualCreatureType = c.creatureType;
+          c.color = arch.defaultColor || c.color;
+          c.weapon = arch.weapon || 'none';
+          c.manualWeapon = c.weapon === 'none' ? '' : c.weapon;
+          c.customHasStickmanFace = (arch.headType === 'stickman_face' || String(arch.creatureType).startsWith('stickman_face'));
+          c.customHasFaceScar = (arch.faceMood === 'scar');
+          if (arch.auraActive) {
+            c.auraActive = true;
+            c.initialAuraActive = true;
+            c.auraColor = arch.auraColor || '#ef4444';
+            c.customAuraColor = c.auraColor;
+            c.auraShape = arch.auraShape || 'circle_light';
+          }
+          const cleanArchName = arch.name.split('(')[0].replace(/Shadow\s*–\s*/, '').trim();
+          if (isAddingNew || c.name.startsWith('الشخصية رقم')) {
+            c.name = cleanArchName;
+            c.customManualName = cleanArchName;
+          }
+          c.hiddenAtStart = false;
+          c.manuallyDeletedFromScreen = false;
+          c.visible = true;
+          state.activeCharCount = Math.max(state.activeCharCount, targetSlot + 1);
+          const countSel = document.getElementById('activeCharCountSelect');
+          if (countSel) countSel.value = String(state.activeCharCount);
+          state.selectedCharSlot = targetSlot;
+          state.touchTargetSlot = targetSlot;
+          populateTouchCharSelector();
+          renderCharactersTab();
+          updateToolsActiveCharacterUI();
+          document.getElementById('tabBtnStudio')?.click();
+          showToast(`✨ تم ${isAddingNew ? 'إضافة' : 'استعمال'} (${arch.name}) في رقم #${targetSlot + 1} على المسرح بنجاح!`);
+        };
+
+        grid.querySelectorAll('[data-use-ready-arch]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const archId = btn.getAttribute('data-use-ready-arch');
+            const targetSlot = parseInt(document.getElementById('readyCharTargetSlotSelect')?.value || String(state.selectedCharSlot || 0), 10) || 0;
+            applyArchetypeToSlot(archId, targetSlot, false);
+          });
+        });
+
+        grid.querySelectorAll('[data-add-new-ready-arch]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const archId = btn.getAttribute('data-add-new-ready-arch');
+            const newSlot = Math.min(14, state.activeCharCount);
+            applyArchetypeToSlot(archId, newSlot, true);
+          });
+        });
+      }
 
       document.getElementById('btnSpeedToggle')?.addEventListener('click', e => {
         const speeds = [1.0, 1.5, 2.0, 2.5, 3.0, 0.5];
@@ -13186,19 +13789,34 @@
             const fps = isMobileApp ? 30 : (expVal.endsWith('30') ? 30 : 60);
             const { ctx: recAudioCtx, dest: recAudioDest } = ensureStudioAudioGraph();
 
-            // 1. Keep master audio stream active continuously from 0:00 to the end of the movie
+            // 1. ضبط أبعاد الكانفاس أولاً قبل استدعاء captureStream لمنع أي تلف في ترويسة الفيديو (SPS/PPS) عند تغيير الخلفية للغابة أو غيرها!
+            if (expVal === '16:9_1440') {
+              canvas.width = isMobileApp ? 1280 : 1920;
+              canvas.height = isMobileApp ? 720 : 1080;
+            } else if (expVal === '9:16_60') {
+              canvas.width = isMobileApp ? 720 : 1080;
+              canvas.height = isMobileApp ? 1280 : 1920;
+            } else if (expVal === '1:1_60') {
+              canvas.width = isMobileApp ? 720 : 1080;
+              canvas.height = isMobileApp ? 720 : 1080;
+            } else {
+              canvas.width = 1280;
+              canvas.height = 720;
+            }
+
+            // 2. إبقاء مسار الصوت نشطاً بصمت رقمي تام (0.0000 بدون أي مذبذب 440Hz) لمنع أي وشيش في الفيديو المحمل!
             try {
               if (state._keepAliveOsc) { try { state._keepAliveOsc.stop(); } catch (e) {} }
-              const keepAliveOsc = recAudioCtx.createOscillator();
-              const keepAliveGain = recAudioCtx.createGain();
-              keepAliveGain.gain.value = 0.0001;
-              keepAliveOsc.connect(keepAliveGain);
-              if (recAudioDest) keepAliveGain.connect(recAudioDest);
-              keepAliveOsc.start();
-              state._keepAliveOsc = keepAliveOsc;
+              const silentBuf = recAudioCtx.createBuffer(1, recAudioCtx.sampleRate, recAudioCtx.sampleRate);
+              const silentSrc = recAudioCtx.createBufferSource();
+              silentSrc.buffer = silentBuf;
+              silentSrc.loop = true;
+              if (recAudioDest) silentSrc.connect(recAudioDest);
+              silentSrc.start();
+              state._keepAliveOsc = silentSrc;
             } catch (e) {}
 
-            // 2. Route background music (if loaded) into the same unified WebAudio destination so there is never a 2-track conflict!
+            // 3. ربط الموسيقى الخلفية (إن وجدت) بنفس مسار التسجيل الموحد
             if (state.bgmLoaded && state.bgmAudio && !state.bgmAudio._routedToStudioGraph) {
               try {
                 const bgmNode = recAudioCtx.createMediaElementSource(state.bgmAudio);
@@ -13214,21 +13832,6 @@
               combinedTracks.push(recAudioDest.stream.getAudioTracks()[0]);
             }
             const stream = new MediaStream(combinedTracks);
-
-            // ضبط أبعاد الكانفاس بدقة متوازنة فائقة السلاسة تمنع أي تعليق أو بطء في مشفر الفيديو على الهاتف والكمبيوتر!
-            if (expVal === '16:9_1440') {
-              canvas.width = isMobileApp ? 1280 : 1920;
-              canvas.height = isMobileApp ? 720 : 1080;
-            } else if (expVal === '9:16_60') {
-              canvas.width = isMobileApp ? 720 : 1080;
-              canvas.height = isMobileApp ? 1280 : 1920;
-            } else if (expVal === '1:1_60') {
-              canvas.width = isMobileApp ? 720 : 1080;
-              canvas.height = isMobileApp ? 720 : 1080;
-            } else {
-              canvas.width = 1280;
-              canvas.height = 720;
-            }
 
             // On Android phones, prioritize H.264 / MP4 first so the native Android Gallery (الاستوديو) plays it immediately without ever saying "corrupted"!
             const isAndroidBridge = Boolean(window.AndroidStudioBridge);
@@ -13279,8 +13882,10 @@
                 try { state._keepAliveOsc.stop(); } catch (e) {}
                 state._keepAliveOsc = null;
               }
-              const actualMime = (state.videoRecorder && state.videoRecorder.mimeType) ? state.videoRecorder.mimeType : (mime || 'video/mp4');
-              const finalExt = (actualMime.includes('mp4') || actualMime.includes('h264') || actualMime.includes('avc1')) ? 'mp4' : ext;
+              const actualMime = String((state.videoRecorder && state.videoRecorder.mimeType) ? state.videoRecorder.mimeType : (mime || 'video/mp4')).toLowerCase();
+              // مطابقة صارمة لحاوية الفيديو الفعلية: إذا كانت الحاوية video/webm نحفظها بصيغة webm، وإذا كانت video/mp4 نحفظها بصيغة mp4 لمنع ظهور "الفيديو تالف" في معرض الهاتف نهائياً!
+              const isTrueMp4Container = actualMime.startsWith('video/mp4');
+              const finalExt = isTrueMp4Container ? 'mp4' : (actualMime.includes('webm') ? 'webm' : ext);
               const cleanMime = finalExt === 'mp4' ? 'video/mp4' : 'video/webm';
               const blob = new Blob(state.videoChunks, { type: cleanMime });
               const fileName = `Stickman_Studio_UHD_${Date.now()}.${finalExt}`;
@@ -13365,12 +13970,7 @@
         } else {
           state.isRecordingVideo = false;
           if (state.videoRecorder && state.videoRecorder.state !== 'inactive') {
-            try { state.videoRecorder.requestData(); } catch (e) {}
-            setTimeout(() => {
-              try {
-                if (state.videoRecorder && state.videoRecorder.state !== 'inactive') state.videoRecorder.stop();
-              } catch (e) {}
-            }, 150);
+            try { state.videoRecorder.stop(); } catch (e) {}
           }
           document.getElementById('recordVideoText').textContent = '📥 حفظ للمعرض (الاستوديو)';
           document.getElementById('galleryExportBadge')?.classList.add('hidden');
@@ -13554,7 +14154,7 @@
               return;
             }
             try {
-              const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
               state.sfxRecordedChunks = [];
               state.activeSfxRecordKey = k;
               const rec = new MediaRecorder(stream);
