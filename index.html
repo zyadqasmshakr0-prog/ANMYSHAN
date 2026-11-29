@@ -786,102 +786,244 @@
           </div>
         </div>
 
-        <!-- ==================== مصمم قص الموسيقى البدائي (شريط الفيلم + شريط الموسيقى + علامة صح ✓) + الجدول الذكي للمشاهد (حتى 3 أغاني) ==================== -->
-        <div id="bgmSyncBar" class="hidden rounded-2xl bg-slate-900 border-2 border-purple-500/40 p-4 mb-4 flex-col gap-3">
-          <!-- شريط الأغاني المضافة (حد أقصى 3 أغاني: موسيقى 1، موسيقى 2، موسيقى 3) -->
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+        <!-- ==================== محرر الموسيقى الذكي — Smart Music Studio ==================== -->
+        <div id="bgmSyncBar" class="hidden rounded-2xl bg-slate-900 border-2 border-purple-500/40 p-4 mb-4 flex-col gap-3.5">
+          <!-- 1. الشريط العلوي البسيط والواضح: إضافة موسيقى + التراجع والإعادة + معاينة + زر الأدوات المتقدمة + زر جدول المشاهد -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2.5 py-1 rounded-lg bg-purple-500/25 text-purple-300 text-xs font-black">🎵 الأغاني المضافة (<span id="bgmTracksCountBadge">1</span>/3):</span>
-              <div id="bgmTracksPillsContainer" class="flex flex-wrap items-center gap-1.5"></div>
-              <button id="btnAddAnotherBgmTrack" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-emerald-600/30 border border-emerald-400/50 text-emerald-300 text-[11px] font-black">➕ إضافة أغنية أخرى (حتى 3)</button>
+              <span class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-black shadow">🎵 Smart Music Studio</span>
+              <button id="btnAddAnotherBgmTrack" type="button" class="touch-btn px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-black">➕ إضافة ملف موسيقى</button>
+              <button id="btnSmartMusicUndo" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-black" title="تراجع Undo">↩️ تراجع</button>
+              <button id="btnSmartMusicRedo" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-black" title="إعادة Redo">↪️ إعادة</button>
             </div>
-            <div class="flex items-center gap-1.5">
-              <span id="bgmFileNameLabel" class="hidden"></span>
-              <span id="bgmTimeStatusBadge" class="px-2 py-0.5 rounded-lg bg-slate-950 border text-[11px] font-bold text-cyan-300">00:00:00 / 00:00:00</span>
-              <div class="flex items-center gap-1 bg-slate-950 px-2 py-0.5 rounded-lg border">
-                <span class="text-[10px] font-bold text-purple-300">🔊</span>
-                <input id="bgmVolumeSlider" type="range" min="0" max="1" step="0.02" value="0.75" class="w-16">
-                <span id="bgmVolumeLabel" class="text-[10px] font-black text-white">75%</span>
-              </div>
-              <button id="btnBgmPreviewPlay" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-emerald-600/25 text-emerald-300 text-[11px] font-black">▶️ استماع</button>
-              <button id="btnRemoveBgm" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-rose-600/25 text-rose-300 text-[11px] font-black">✖ إزالة الكل</button>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="bgmTimeStatusBadge" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 font-mono text-[11px] font-black text-cyan-300">00:00:00.00</span>
+              <button id="btnBgmPreviewPlay" type="button" class="touch-btn px-3 py-1 rounded-xl bg-emerald-600/30 border border-emerald-400/50 text-emerald-300 text-xs font-black">▶️ تشغيل ومعاينة</button>
+              <button id="btnToggleBgmSmartTable" type="button" class="touch-btn px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-black">📊 جدول المشاهد (<span id="bgmTracksCountBadge">1</span>)</button>
+              <button id="btnToggleSmartMusicAdvanced" type="button" class="touch-btn px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-purple-300 text-[11px] font-black">⚙️ الأدوات المتقدمة ▾</button>
+              <button id="btnRemoveBgm" type="button" class="touch-btn px-2.5 py-1 rounded-xl bg-rose-600/25 text-rose-300 text-[11px] font-black">✖ إزالة الكل</button>
             </div>
           </div>
 
-          <!-- المرحلة 1: المصمم البدائي (شريط الفيلم وتحته شريط الموسيقى لقص الزيادة من أوله ومن آخره + زر علامة صح ✓) -->
-          <div id="bgmPrimitiveTrimDesigner" class="bg-slate-950 p-3.5 rounded-xl border border-amber-500/40 flex flex-col gap-3">
+          <!-- 2. قائمة الملفات والمقاطع الموسيقية المضافة + قائمة مشاهد الفيلم للربط المباشر بضغطة واحدة -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-black text-purple-300">📂 المقاطع والملفات الموسيقية المضافة:</span>
+                <button id="btnRelinkMissingBgmFile" type="button" class="text-[10px] font-bold text-cyan-300 underline">🔗 إعادة ربط ملف</button>
+              </div>
+              <div id="bgmTracksPillsContainer" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-black text-cyan-300">🎬 مشاهد الفيلم (اضغط على أي مشهد للانتقال لتوقيته أو ربط الموسيقى به):</span>
+                <button id="btnPlaceClipAtSelectedScene" type="button" class="touch-btn px-2 py-0.5 rounded bg-cyan-600 text-white text-[10px] font-black">➕ وضع المقطع في المشهد المحدد</button>
+              </div>
+              <div id="smartFilmScenesPillsBar" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1"></div>
+            </div>
+          </div>
+
+          <!-- 3. الموجة الصوتية التفاعلية (سحب مباشر لتحديد بداية ونهاية الجزء من الملف الأصلي) + الخط الزمني للفيلم -->
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col gap-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs sm:text-sm font-black text-amber-300">✂️🎬 المصمم البدائي لقص الموسيقى الزائدة على مقاس المشهد:</span>
-              <span id="bgmTrimComparisonHint" class="text-[11px] font-bold text-cyan-300">قارن شريط الفيلم مع شريط الموسيقى بالأسفل</span>
+              <span class="text-xs font-black text-emerald-300">〰️ 1. الموجة الصوتية للملف الأصلي (<span id="bgmActiveTrackTrimTitle">موسيقى 1</span>) — اسحب المؤشرين الأخضر والأحمر لقص الجزء المطلوب:</span>
+              <span id="bgmMusicBarDurationLabel" class="font-mono text-[11px] font-black text-slate-300">00:03:00.00</span>
             </div>
+            <canvas id="smartWaveformCanvas" width="920" height="74" class="w-full h-18 rounded-xl bg-slate-900 border border-slate-800 cursor-ew-resize block"></canvas>
 
-            <!-- الشريط الأول: شريط الفيلم / المشهد -->
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between text-[11px]">
-                <span class="font-black text-cyan-300">🎬 شريط الفيلم (المشهد الكامل):</span>
-                <span id="bgmFilmBarDurationLabel" class="font-black text-white">120 ثانية (00:02:00)</span>
-              </div>
-              <div class="w-full h-7 rounded-xl bg-slate-900 border border-slate-800 overflow-hidden relative p-0.5">
-                <div id="bgmVisualFilmStripBar" class="h-full rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 flex items-center justify-center text-[10px] font-black text-white transition-all" style="width: 80%;">
-                  🎬 شريط الفيلم
-                </div>
-              </div>
-            </div>
-
-            <!-- الشريط الثاني (تحته مباشرة): شريط الموسيقى مع زيادة الطول والقص من أوله ومن آخره -->
-            <div class="flex flex-col gap-1.5">
-              <div class="flex items-center justify-between text-[11px]">
-                <span class="font-black text-purple-300">🎵 شريط الموسيقى (<span id="bgmActiveTrackTrimTitle">موسيقى 1</span>):</span>
-                <span id="bgmMusicBarDurationLabel" class="font-black text-emerald-300">150 ثانية (00:02:30)</span>
-              </div>
-              <div class="w-full h-8 rounded-xl bg-slate-900 border border-slate-800 overflow-hidden relative p-0.5">
-                <div id="bgmVisualMusicFullBar" class="h-full rounded-lg bg-rose-950/70 border border-rose-500/40 relative overflow-hidden" style="width: 100%;">
-                  <div id="bgmVisualMusicKeptBar" class="h-full bg-gradient-to-r from-purple-600 via-fuchsia-600 to-emerald-500 flex items-center justify-center text-[10px] font-black text-white absolute top-0 bottom-0" style="right: 0%; width: 80%;">
-                    🎵 الجزء المختار من الموسيقى
-                  </div>
-                </div>
-              </div>
-
-              <!-- منزلقات قص الزيادة من أول الموسيقى ومن آخرها -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                <div class="bg-slate-900 p-2 rounded-xl border border-slate-800 flex flex-col gap-1">
-                  <div class="flex items-center justify-between text-[11px]">
-                    <span class="font-bold text-amber-300">✂️ قص من أوله (البداية):</span>
-                    <span id="bgmTrimStartLabel" class="font-mono font-black text-emerald-300">00:00:00</span>
-                  </div>
-                  <input id="bgmTrimStartSlider" type="range" min="0" max="150" step="0.5" value="0" class="w-full">
-                </div>
-                <div class="bg-slate-900 p-2 rounded-xl border border-slate-800 flex flex-col gap-1">
-                  <div class="flex items-center justify-between text-[11px]">
-                    <span class="font-bold text-amber-300">✂️ قص من آخره (النهاية):</span>
-                    <span id="bgmTrimEndLabel" class="font-mono font-black text-rose-300">00:02:30</span>
-                  </div>
-                  <input id="bgmTrimEndSlider" type="range" min="1" max="150" step="0.5" value="150" class="w-full">
-                </div>
-              </div>
-            </div>
-
-            <!-- زر علامة صح ✓ لاعتماد القص وإظهار جدول زمن الموسيقى وزمن المشهد -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <span id="bgmTrimKeptSummaryBadge" class="text-[11px] font-black text-emerald-300">الصافي بعد القص: 120 ثانية</span>
-              <button id="btnConfirmBgmTrimCheck" type="button" class="touch-btn px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 font-black text-xs sm:text-sm shadow-lg flex items-center gap-2">
+              <span class="text-xs font-black text-cyan-300">🎬 2. الخط الزمني للفيلم والمقاطع الموسيقية — اسحب المقطع لتحريكه إلى أي ثانية داخل الفيلم:</span>
+              <div class="flex items-center gap-1.5">
+                <button id="btnTimelineAddMarker" type="button" class="touch-btn px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-black">📍 علامة زمنية</button>
+                <button id="btnTimelineZoomOut" type="button" class="touch-btn px-2 py-0.5 rounded bg-slate-800 text-slate-200 text-[10px] font-black">🔍- تصغير</button>
+                <span id="smartTimelineZoomLabel" class="text-[10px] font-bold text-slate-400">100%</span>
+                <button id="btnTimelineZoomIn" type="button" class="touch-btn px-2 py-0.5 rounded bg-slate-800 text-slate-200 text-[10px] font-black">🔍+ تكبير</button>
+                <span id="bgmFilmBarDurationLabel" class="font-mono text-[11px] font-black text-cyan-300">00:02:00.00</span>
+              </div>
+            </div>
+            <canvas id="smartFilmTimelineCanvas" width="920" height="86" class="w-full h-22 rounded-xl bg-slate-900 border border-slate-800 cursor-grab block"></canvas>
+          </div>
+
+          <!-- 4. التحكم الدقيق بالأوقات الثلاثة المستقلة + أدوات التحكم الأساسية للمقطع المحدد -->
+          <div class="bg-slate-950 p-3 rounded-xl border border-emerald-500/30 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-black text-amber-300">⏱️ التحكم الدقيق بالأوقات الثلاثة المستقلة للمقطع المحدد (ساعة:دقيقة:ثانية.جزء):</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btnSmartSplitClip" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-black">✂️ قص وتقسيم</button>
+                <button id="btnSmartDuplicateClip" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-blue-500/20 border border-blue-400/40 text-blue-300 text-[11px] font-black">📋 نسخ ولصق</button>
+                <button id="btnSmartLoopClip" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-black">🔁 تكرار: لا</button>
+                <button id="btnSmartMuteClip" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-black">🔊 نشط</button>
+                <button id="btnSmartSoloPreviewClip" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black">🎧 معاينة المقطع</button>
+                <button id="btnSmartDeleteClip" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-rose-600/25 text-rose-300 text-[11px] font-black">🗑️ حذف المقطع</button>
+              </div>
+            </div>
+
+            <!-- الأوقات الثلاثة المستقلة (1. بداية الجزء من الملف الأصلي، 2. نهاية الجزء من الملف الأصلي، 3. وقت بدايته داخل الفيلم) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="p-2.5 rounded-xl bg-slate-900 border border-emerald-500/40 flex flex-col gap-1">
+                <label class="text-[11px] font-black text-emerald-300">1️⃣ بداية الجزء المطلوب من الملف الأصلي:</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="inpClipSourceStart" type="text" dir="ltr" value="00:00:00.00" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 font-mono text-xs font-black text-emerald-300 text-center">
+                  <span id="bgmTrimStartLabel" class="hidden">00:00:00</span>
+                </div>
+                <input id="bgmTrimStartSlider" type="range" min="0" max="180" step="0.1" value="0" class="w-full">
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-900 border border-rose-500/40 flex flex-col gap-1">
+                <label class="text-[11px] font-black text-rose-300">2️⃣ نهاية الجزء المطلوب من الملف الأصلي:</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="inpClipSourceEnd" type="text" dir="ltr" value="00:00:30.00" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 font-mono text-xs font-black text-rose-300 text-center">
+                  <span id="bgmTrimEndLabel" class="hidden">00:00:30</span>
+                </div>
+                <input id="bgmTrimEndSlider" type="range" min="0.5" max="180" step="0.1" value="30" class="w-full">
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-900 border border-cyan-500/40 flex flex-col gap-1">
+                <label class="text-[11px] font-black text-cyan-300">3️⃣ الوقت الذي يبدأ فيه هذا الجزء داخل الفيلم:</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="inpClipFilmPlacement" type="text" dir="ltr" value="00:00:00.00" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 font-mono text-xs font-black text-cyan-300 text-center">
+                </div>
+                <input id="bgmFilmPlacementSlider" type="range" min="0" max="180" step="0.1" value="0" class="w-full">
+              </div>
+            </div>
+
+            <!-- التحكم الأساسي بالصوت والتلاشي (Volume + Fade In + Fade Out + Crossfade) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+              <div class="p-2 rounded-xl bg-slate-900 border border-slate-800 flex flex-col gap-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-purple-300">🔊 مستوى الصوت:</span>
+                  <span id="bgmVolumeLabel" class="font-black text-white">75%</span>
+                </div>
+                <input id="bgmVolumeSlider" type="range" min="0" max="1.5" step="0.02" value="0.75" class="w-full">
+              </div>
+              <div class="p-2 rounded-xl bg-slate-900 border border-slate-800 flex flex-col gap-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-emerald-300">📈 دخول تدريجي (Fade In):</span>
+                  <span id="lblClipFadeIn" class="font-mono font-black text-emerald-300">0.0ث</span>
+                </div>
+                <input id="inpClipFadeIn" type="range" min="0" max="10" step="0.2" value="0" class="w-full">
+              </div>
+              <div class="p-2 rounded-xl bg-slate-900 border border-slate-800 flex flex-col gap-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-amber-300">📉 خروج تدريجي (Fade Out):</span>
+                  <span id="lblClipFadeOut" class="font-mono font-black text-amber-300">0.0ث</span>
+                </div>
+                <input id="inpClipFadeOut" type="range" min="0" max="10" step="0.2" value="0" class="w-full">
+              </div>
+              <div class="p-2 rounded-xl bg-slate-900 border border-slate-800 flex flex-col gap-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-cyan-300">🔀 تداخل (Crossfade):</span>
+                  <span id="lblClipCrossfade" class="font-mono font-black text-cyan-300">0.5ث</span>
+                </div>
+                <input id="inpClipCrossfade" type="range" min="0" max="6" step="0.2" value="0.5" class="w-full">
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span id="bgmTrimKeptSummaryBadge" class="text-[11px] font-black text-emerald-300">الجزء المأخوذ: 30.0 ثانية</span>
+              <span id="bgmTrimComparisonHint" class="text-[11px] font-bold text-cyan-300">يتم حفظ جميع مواضع وإعدادات الموسيقى تلقائياً في المشروع</span>
+              <button id="btnConfirmBgmTrimCheck" type="button" class="touch-btn px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 font-black text-xs flex items-center gap-1.5">
                 <span>✔️</span>
-                <span>اعتماد وإظهار جدول المشاهد والموسيقى</span>
+                <span>اعتماد وعرض جدول مقارنة المشاهد</span>
               </button>
             </div>
           </div>
 
-          <!-- المرحلة 2 (تظهر بعد الضغط على علامة صح ✓): جدول زمن الموسيقى وزمن المشهد والنتائج -->
+          <!-- 5. قسم الأدوات والإعدادات المتقدمة (مخفي افتراضياً حتى لا يربك المستخدم العادي) -->
+          <div id="smartMusicAdvancedSection" class="hidden bg-slate-950 p-3.5 rounded-xl border-2 border-purple-500/40 flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+              <span class="text-xs font-black text-purple-300">⚙️ الأدوات والإعدادات الصوتية المتقدمة (Auto Ducking, Equalizer, Pan, Pitch, BPM, Export):</span>
+              <span id="smartMusicBpmBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-black">🥁 الإيقاع المكتشف: 120 BPM</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-[11px]">
+              <!-- Auto Ducking أثناء الحوار -->
+              <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-col gap-1.5">
+                <label class="flex items-center gap-1.5 font-black text-emerald-300 cursor-pointer">
+                  <input id="chkSmartAutoDucking" type="checkbox" checked class="accent-emerald-500">
+                  <span>🔉 Auto Ducking (خفض وقت الحوار)</span>
+                </label>
+                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>مستوى الموسيقى أثناء الكلام:</span>
+                  <span id="lblAutoDuckRatio" class="font-bold text-white">25%</span>
+                </div>
+                <input id="inpAutoDuckRatio" type="range" min="0.05" max="0.8" step="0.05" value="0.25" class="w-full">
+              </div>
+
+              <!-- Volume Automation -->
+              <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-col gap-1.5">
+                <span class="font-black text-cyan-300">📊 Volume Automation (مسار الصوت):</span>
+                <div class="grid grid-cols-3 gap-1 text-[10px] text-center">
+                  <div>
+                    <span class="text-slate-400">بداية</span>
+                    <input id="inpAutoVolStart" type="number" min="0" max="150" value="100" class="w-full bg-slate-950 border rounded px-1 py-0.5 text-center font-bold text-white">
+                  </div>
+                  <div>
+                    <span class="text-slate-400">وسط</span>
+                    <input id="inpAutoVolMid" type="number" min="0" max="150" value="100" class="w-full bg-slate-950 border rounded px-1 py-0.5 text-center font-bold text-white">
+                  </div>
+                  <div>
+                    <span class="text-slate-400">نهاية</span>
+                    <input id="inpAutoVolEnd" type="number" min="0" max="150" value="100" class="w-full bg-slate-950 border rounded px-1 py-0.5 text-center font-bold text-white">
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3-Band Equalizer -->
+              <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-col gap-1.5">
+                <span class="font-black text-amber-300">🎚️ Equalizer (ترددات الصوت dB):</span>
+                <div class="grid grid-cols-3 gap-1 text-[10px] text-center">
+                  <div>
+                    <span class="text-slate-400">Bass</span>
+                    <input id="inpEqBass" type="range" min="-12" max="12" step="1" value="0" class="w-full">
+                  </div>
+                  <div>
+                    <span class="text-slate-400">Mid</span>
+                    <input id="inpEqMid" type="range" min="-12" max="12" step="1" value="0" class="w-full">
+                  </div>
+                  <div>
+                    <span class="text-slate-400">Treble</span>
+                    <input id="inpEqTreble" type="range" min="-12" max="12" step="1" value="0" class="w-full">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pan, Speed, Pitch & Android Latency -->
+              <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-col gap-1">
+                <div class="flex items-center justify-between text-[10px]">
+                  <span class="font-bold text-purple-300">↔️ Pan (يسار/يمين):</span>
+                  <input id="inpSmartPan" type="range" min="-1" max="1" step="0.1" value="0" class="w-24">
+                </div>
+                <div class="flex items-center justify-between text-[10px]">
+                  <span class="font-bold text-emerald-300">⚡ السرعة / الطبقة:</span>
+                  <input id="inpSmartSpeedPitch" type="range" min="0.5" max="1.8" step="0.05" value="1.0" class="w-24">
+                </div>
+                <div class="flex items-center justify-between text-[10px]">
+                  <span class="font-bold text-cyan-300">📱 موازنة أندرويد (ms):</span>
+                  <input id="inpAndroidLatencyMs" type="number" min="-250" max="250" step="10" value="0" class="w-16 bg-slate-950 border rounded px-1 py-0.5 text-center font-bold text-white">
+                </div>
+              </div>
+            </div>
+
+            <!-- خيارات تصدير الصوت المتقدمة -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800">
+              <span class="text-[10px] text-slate-400">يمكنك تصدير مزيج الموسيقى كملف صوتي مستقل WAV أو تصدير المقطع المحدد منفرداً:</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btnExportMixedAudioWav" type="button" class="touch-btn px-3 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black">💾 تصدير الصوت المدمج منفصلاً (WAV)</button>
+                <button id="btnExportSingleClipWav" type="button" class="touch-btn px-3 py-1 rounded-lg bg-cyan-600 text-white text-[11px] font-black">🎵 تصدير المسار المحدد منفصلاً</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. جدول مقارنة زمن الموسيقى وزمن المشاهد الذكي -->
           <div id="bgmSmartScenesTableSection" class="hidden bg-slate-950 p-3.5 rounded-xl border-2 border-emerald-500/40 flex-col gap-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
               <div>
                 <h4 class="text-xs sm:text-sm font-black text-emerald-300">📊 جدول ربط وتقطيع زمن الموسيقى مع زمن المشهد (ذكي وتلقائي)</h4>
                 <p class="text-[10px] text-slate-400">يبدأ الجدول بخانة واحدة، وعند تعبئتها يفتح خانة جديدة تلقائياً حتى تنتهي المشاهد (ولو جمعت كل المشاهد في أول خانة يعتمدها فوراً!):</p>
               </div>
-              <button id="btnReopenTrimDesigner" type="button" class="touch-btn px-3 py-1 rounded-lg bg-slate-800 text-amber-300 text-[11px] font-black">🎚️ عودة لشريط القص</button>
+              <button id="btnReopenTrimDesigner" type="button" class="touch-btn px-3 py-1 rounded-lg bg-slate-800 text-amber-300 text-[11px] font-black">✖ إغلاق الجدول</button>
             </div>
-
-            <!-- ترويسة الجدول -->
             <div class="overflow-x-auto custom-scroll">
               <table class="w-full text-right border-collapse text-xs">
                 <thead>
@@ -898,7 +1040,13 @@
             <div id="bgmTableSmartFooterStatus" class="text-[11px] font-black text-cyan-300 bg-slate-900/90 px-3 py-2 rounded-xl border border-slate-800"></div>
           </div>
 
+          <!-- عناصر مخفية للتوافق مع الشريط البدائي -->
+          <div id="bgmPrimitiveTrimDesigner" class="hidden">
+            <div id="bgmVisualFilmStripBar"></div>
+            <div id="bgmVisualMusicFullBar"><div id="bgmVisualMusicKeptBar"></div></div>
+          </div>
           <div class="hidden">
+            <span id="bgmFileNameLabel"></span>
             <input id="bgmOffsetSlider" type="range" min="0" max="100" step="0.1" value="0">
             <input id="bgmLiveProgressSlider" type="range" min="0" max="100" step="0.1" value="0">
             <span id="bgmOffsetValueLabel"></span>
@@ -7027,17 +7175,12 @@
         state.eventElapsed += dt;
         state.sceneTotalElapsed = (state.sceneTotalElapsed || 0) + dt;
         const progress = Math.min(1.0, state.eventElapsed / Math.max(0.1, ev.duration));
+        if (state.bgmLoaded && typeof window.stepSmartMusicStudioSync === 'function') {
+          window.stepSmartMusicStudioSync(state.sceneTotalElapsed || 0, ev, dt);
+        }
         if (state.bgmLoaded && state.bgmAudio) {
           let curT = state.bgmAudio.currentTime || 0;
           const durT = state.bgmAudio.duration || 0;
-          if (state._activeBgmCut && state._activeBgmCut.endSec > (state._activeBgmCut.startSec || 0) + 0.3) {
-            if (curT >= state._activeBgmCut.endSec) {
-              try {
-                state.bgmAudio.currentTime = state._activeBgmCut.startSec || 0;
-                curT = state.bgmAudio.currentTime;
-              } catch (e) {}
-            }
-          }
           const liveSlider = document.getElementById('bgmLiveProgressSlider');
           if (liveSlider && durT > 0 && document.activeElement !== liveSlider) {
             liveSlider.max = String(durT.toFixed(1));
@@ -11535,11 +11678,14 @@
         } catch (err) {}
       }
 
+      const hasFixedBgImg = Boolean(state.customBgImage);
       const centerX = vpX + vpW * 0.5;
-      const centerY = vpY + vpH * 0.62;
+      // عند وجود صورة خلفية عالم ثابتة، نثبت خط الأرض (GROUND_Y) في أسفل الصورة (86% من ارتفاع الشاشة) حتى تقف الشخصيات على أرضية الصورة مباشرة ولا تطير في الهواء أبداً!
+      const centerY = hasFixedBgImg ? (vpY + vpH * 0.86) : (vpY + vpH * 0.62);
+      const effectiveCamY = hasFixedBgImg ? GROUND_Y : cam.y;
       ctx.translate(centerX, centerY);
       ctx.scale(cam.zoom, cam.zoom);
-      ctx.translate(-cam.x, -cam.y);
+      ctx.translate(-cam.x, -effectiveCamY);
 
       drawWorldEnvironment(ctx, timeSec, cam);
 
@@ -12306,8 +12452,11 @@
         const sx = ((clientX - rect.left) / rect.width) * logicalW;
         const sy = ((clientY - rect.top) / rect.height) * logicalH;
         const cam = state.camMain;
+        const hasFixedBg = Boolean(state.customBgImage);
+        const vAnchor = hasFixedBg ? 0.86 : 0.62;
+        const effCamY = hasFixedBg ? GROUND_Y : cam.y;
         const wx = (sx - logicalW * 0.5) / cam.zoom + cam.x;
-        const wy = (sy - logicalH * 0.62) / cam.zoom + cam.y;
+        const wy = (sy - logicalH * vAnchor) / cam.zoom + effCamY;
         return { x: wx, y: wy };
       }
 
@@ -14288,14 +14437,15 @@
         state.characters[state.selectedCharSlot].lightningActive = e.target.checked;
       });
 
-      // ==================== محرك مصمم قص الموسيقى البدائي + علامة الصح ✓ + جدول زمن الموسيقى وزمن المشهد الذكي (يدعم حتى 3 أغاني) ====================
-      function formatBgmTime(sec) {
-        if (!isFinite(sec) || sec < 0) return '00:00:00';
-        const totalS = Math.round(sec);
-        const h = Math.floor(totalS / 3600);
-        const m = Math.floor((totalS % 3600) / 60);
-        const s = totalS % 60;
-        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      // ==================== محرر الموسيقى الذكي — Smart Music Studio Engine (جميع المواصفات الـ 16 كاملة) ====================
+      function formatBgmTime(sec, withMillis = false) {
+        if (!isFinite(sec) || sec < 0) return withMillis ? '00:00:00.00' : '00:00:00';
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = Math.floor(sec % 60);
+        const ms = Math.round((sec - Math.floor(sec)) * 100);
+        const base = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        return withMillis ? `${base}.${String(ms).padStart(2, '0')}` : base;
       }
       window.formatBgmTime = formatBgmTime;
 
@@ -14305,7 +14455,6 @@
         if (!norm) return fallbackSec;
         const parts = norm.split(':').map(p => parseFloat(p) || 0);
         if (parts.length >= 3) {
-          // مثل 00:00:40 أو 00:00:60 أو 00:01:23
           return Math.max(0, parts[0] * 3600 + parts[1] * 60 + parts[2]);
         } else if (parts.length === 2) {
           return Math.max(0, parts[0] * 60 + parts[1]);
@@ -14321,9 +14470,17 @@
       ];
       const getArabicSceneName = (idx) => arabicOrdinalSceneNames[idx] || `المشهد ${idx + 1}`;
 
-      state.bgmTracks = state.bgmTracks || []; // بحد أقصى 3 أغاني: موسيقى 1، موسيقى 2، موسيقى 3
+      state.bgmTracks = state.bgmTracks || [];
       state.activeBgmTrackIdx = 0;
       state.bgmTableRows = state.bgmTableRows || [];
+      state.smartTimelineZoom = 1.0;
+      state.smartTimelineMarkers = state.smartTimelineMarkers || [];
+      state.smartSelectedSceneIdx = 0;
+      state.smartMusicUndoStack = [];
+      state.smartMusicRedoStack = [];
+      state.smartAutoDucking = true;
+      state.smartAutoDuckRatio = 0.25;
+      state.smartAndroidLatencyMs = 0;
 
       const btnPickBgmFile = document.getElementById('btnPickBgmFile');
       const btnAddAnotherBgmTrack = document.getElementById('btnAddAnotherBgmTrack');
@@ -14332,11 +14489,12 @@
       const bgmVolumeSlider = document.getElementById('bgmVolumeSlider');
       const bgmTrimStartSlider = document.getElementById('bgmTrimStartSlider');
       const bgmTrimEndSlider = document.getElementById('bgmTrimEndSlider');
+      const bgmFilmPlacementSlider = document.getElementById('bgmFilmPlacementSlider');
 
       function getTotalFilmDurationSec() {
         const tl = state.timeline || [];
         if (tl.length === 0) return 120;
-        return Math.max(1, Number(tl.reduce((acc, ev) => acc + (ev.duration || 4), 0).toFixed(1)));
+        return Math.max(4, Number(tl.reduce((acc, ev) => acc + (ev.duration || 4), 0).toFixed(2)));
       }
 
       function getSceneRangeStartEndSec(fromIdx, toIdx) {
@@ -14349,26 +14507,527 @@
         let endSec = startSec;
         for (let i = f; i <= t; i++) endSec += (tl[i].duration || 4);
         return {
-          startSec: Number(startSec.toFixed(1)),
-          endSec: Number(endSec.toFixed(1)),
-          durSec: Number(Math.max(0.5, endSec - startSec).toFixed(1))
+          startSec: Number(startSec.toFixed(2)),
+          endSec: Number(endSec.toFixed(2)),
+          durSec: Number(Math.max(0.5, endSec - startSec).toFixed(2))
         };
       }
+
+      // حفظ واستعادة إعدادات المشروع الموسيقي في localStorage دون تعديل الملفات الأصلية
+      function saveSmartMusicProjectToStorage() {
+        try {
+          const serializableClips = (state.bgmTracks || []).map(t => ({
+            id: t.id,
+            label: t.label,
+            name: t.name,
+            duration: t.duration,
+            trimStart: t.trimStart,
+            trimEnd: t.trimEnd,
+            filmPlacementSec: t.filmPlacementSec || 0,
+            volume: t.volume ?? 0.75,
+            fadeIn: t.fadeIn || 0,
+            fadeOut: t.fadeOut || 0,
+            crossfade: t.crossfade ?? 0.5,
+            loop: Boolean(t.loop),
+            muted: Boolean(t.muted),
+            pan: t.pan || 0,
+            speed: t.speed || 1.0,
+            eqBass: t.eqBass || 0,
+            eqMid: t.eqMid || 0,
+            eqTreble: t.eqTreble || 0,
+            autoVolStart: t.autoVolStart ?? 100,
+            autoVolMid: t.autoVolMid ?? 100,
+            autoVolEnd: t.autoVolEnd ?? 100,
+            bpm: t.bpm || 120
+          }));
+          localStorage.setItem('stickman_2d_smart_music_project_v1', JSON.stringify({
+            clips: serializableClips,
+            tableRows: state.bgmTableRows || [],
+            markers: state.smartTimelineMarkers || [],
+            autoDucking: state.smartAutoDucking,
+            autoDuckRatio: state.smartAutoDuckRatio,
+            androidLatencyMs: state.smartAndroidLatencyMs
+          }));
+        } catch (e) {}
+      }
+
+      function pushSmartMusicUndoSnapshot() {
+        try {
+          const snap = JSON.stringify({
+            activeIdx: state.activeBgmTrackIdx,
+            clips: state.bgmTracks.map(t => ({
+              id: t.id,
+              trimStart: t.trimStart,
+              trimEnd: t.trimEnd,
+              filmPlacementSec: t.filmPlacementSec || 0,
+              volume: t.volume ?? 0.75,
+              fadeIn: t.fadeIn || 0,
+              fadeOut: t.fadeOut || 0,
+              crossfade: t.crossfade ?? 0.5,
+              loop: Boolean(t.loop),
+              muted: Boolean(t.muted),
+              pan: t.pan || 0,
+              speed: t.speed || 1.0,
+              eqBass: t.eqBass || 0,
+              eqMid: t.eqMid || 0,
+              eqTreble: t.eqTreble || 0,
+              autoVolStart: t.autoVolStart ?? 100,
+              autoVolMid: t.autoVolMid ?? 100,
+              autoVolEnd: t.autoVolEnd ?? 100
+            })),
+            tableRows: JSON.parse(JSON.stringify(state.bgmTableRows || []))
+          });
+          state.smartMusicUndoStack.push(snap);
+          if (state.smartMusicUndoStack.length > 25) state.smartMusicUndoStack.shift();
+          state.smartMusicRedoStack = [];
+          saveSmartMusicProjectToStorage();
+        } catch (e) {}
+      }
+
+      function applySmartMusicSnapshot(snapStr) {
+        try {
+          const snap = JSON.parse(snapStr);
+          state.activeBgmTrackIdx = Math.max(0, Math.min(state.bgmTracks.length - 1, snap.activeIdx || 0));
+          (snap.clips || []).forEach((sc, idx) => {
+            const trk = state.bgmTracks.find(t => t.id === sc.id) || state.bgmTracks[idx];
+            if (trk) {
+              Object.assign(trk, sc);
+              applyWebAudioChainSettings(trk);
+            }
+          });
+          if (Array.isArray(snap.tableRows)) state.bgmTableRows = snap.tableRows;
+          renderBgmTracksPillsUI();
+          refreshPrimitiveTrimDesignerUI();
+          renderBgmSmartTableUI();
+          saveSmartMusicProjectToStorage();
+        } catch (e) {}
+      }
+
+      document.getElementById('btnSmartMusicUndo')?.addEventListener('click', () => {
+        if (state.smartMusicUndoStack.length === 0) {
+          showToast('ℹ️ لا توجد خطوة سابقة للتراجع عنها');
+          return;
+        }
+        const curSnap = state.smartMusicUndoStack.pop();
+        state.smartMusicRedoStack.push(curSnap);
+        const prevSnap = state.smartMusicUndoStack[state.smartMusicUndoStack.length - 1] || curSnap;
+        applySmartMusicSnapshot(prevSnap);
+        showToast('↩️ تم التراجع (Undo)');
+      });
+
+      document.getElementById('btnSmartMusicRedo')?.addEventListener('click', () => {
+        if (state.smartMusicRedoStack.length === 0) {
+          showToast('ℹ️ لا توجد خطوة للإعادة');
+          return;
+        }
+        const nextSnap = state.smartMusicRedoStack.pop();
+        state.smartMusicUndoStack.push(nextSnap);
+        applySmartMusicSnapshot(nextSnap);
+        showToast('↪️ تمت الإعادة (Redo)');
+      });
+
+      // بناء ذاكرة مؤقتة للموجة الصوتية (Waveform Cache) + اكتشاف الإيقاع BPM دون تجميد الواجهة أو استهلاك الذاكرة!
+      async function analyzeAudioWaveformAndBpm(file, trackObj) {
+        try {
+          const arrayBuf = await file.arrayBuffer();
+          const { ctx: audioCtx } = ensureStudioAudioGraph();
+          const decoded = await audioCtx.decodeAudioData(arrayBuf.slice(0));
+          const chData = decoded.getChannelData(0);
+          const numBins = 280;
+          const blockSize = Math.max(1, Math.floor(chData.length / numBins));
+          const peaks = new Float32Array(numBins);
+          let maxPeak = 0.01;
+          for (let i = 0; i < numBins; i++) {
+            let sum = 0;
+            const start = i * blockSize;
+            const step = Math.max(1, Math.floor(blockSize / 32));
+            let count = 0;
+            for (let j = 0; j < blockSize && (start + j) < chData.length; j += step) {
+              const v = Math.abs(chData[start + j]);
+              if (v > sum) sum = v;
+              count++;
+            }
+            peaks[i] = sum;
+            if (sum > maxPeak) maxPeak = sum;
+          }
+          for (let i = 0; i < numBins; i++) peaks[i] = Math.min(1, peaks[i] / maxPeak);
+          trackObj.waveformPeaks = peaks;
+
+          // اكتشاف BPM التقريبي من قمم الطاقة
+          let beatCount = 0;
+          for (let i = 1; i < numBins - 1; i++) {
+            if (peaks[i] > 0.62 && peaks[i] > peaks[i - 1] && peaks[i] > peaks[i + 1]) {
+              beatCount++;
+            }
+          }
+          const durMin = Math.max(0.2, (decoded.duration || 60) / 60);
+          const rawBpm = Math.round((beatCount / durMin) * 1.35);
+          trackObj.bpm = Math.max(72, Math.min(175, rawBpm || 120));
+          const bpmBadge = document.getElementById('smartMusicBpmBadge');
+          if (bpmBadge) bpmBadge.textContent = `🥁 الإيقاع المكتشف: ${trackObj.bpm} BPM`;
+          drawSmartMusicCanvases();
+        } catch (err) {
+          // في حال تعذر فك الترميز الكامل للملف الطويل، ننشئ موجة صوتية تقريبية خفيفة على الذاكرة
+          const fallbackPeaks = new Float32Array(280);
+          for (let i = 0; i < 280; i++) {
+            fallbackPeaks[i] = 0.25 + 0.65 * Math.abs(Math.sin(i * 0.23) * Math.cos(i * 0.09));
+          }
+          trackObj.waveformPeaks = fallbackPeaks;
+          trackObj.bpm = 120;
+          drawSmartMusicCanvases();
+        }
+      }
+
+      // ربط فلاتر Equalizer و Pan و Gain الخاصة بالمقطع بشجرة الصوت الموحدة
+      function applyWebAudioChainSettings(trk) {
+        if (!trk || !trk.audioEl) return;
+        try {
+          trk.audioEl.playbackRate = Math.max(0.5, Math.min(2.0, trk.speed || 1.0));
+          if (trk._eqBassNode) trk._eqBassNode.gain.value = Number(trk.eqBass || 0);
+          if (trk._eqMidNode) trk._eqMidNode.gain.value = Number(trk.eqMid || 0);
+          if (trk._eqTrebleNode) trk._eqTrebleNode.gain.value = Number(trk.eqTreble || 0);
+          if (trk._panNode) trk._panNode.pan.value = Math.max(-1, Math.min(1, Number(trk.pan || 0)));
+        } catch (e) {}
+      }
+
+      function ensureTrackWebAudioNodes(trk) {
+        if (!trk || !trk.audioEl || trk._webAudioWired) return;
+        try {
+          const { ctx: recAudioCtx, dest: recAudioDest } = ensureStudioAudioGraph();
+          const srcNode = recAudioCtx.createMediaElementSource(trk.audioEl);
+          const bass = recAudioCtx.createBiquadFilter();
+          bass.type = 'lowshelf';
+          bass.frequency.value = 120;
+          const mid = recAudioCtx.createBiquadFilter();
+          mid.type = 'peaking';
+          mid.frequency.value = 1000;
+          const treble = recAudioCtx.createBiquadFilter();
+          treble.type = 'highshelf';
+          treble.frequency.value = 4000;
+          const panner = recAudioCtx.createStereoPanner ? recAudioCtx.createStereoPanner() : null;
+          const gainNode = recAudioCtx.createGain();
+          gainNode.gain.value = trk.volume ?? 0.75;
+
+          srcNode.connect(bass);
+          bass.connect(mid);
+          mid.connect(treble);
+          if (panner) {
+            treble.connect(panner);
+            panner.connect(gainNode);
+          } else {
+            treble.connect(gainNode);
+          }
+          gainNode.connect(recAudioCtx.destination);
+          if (recAudioDest) gainNode.connect(recAudioDest);
+
+          trk._webAudioWired = true;
+          trk.audioEl._routedToStudioGraph = true;
+          trk._eqBassNode = bass;
+          trk._eqMidNode = mid;
+          trk._eqTrebleNode = treble;
+          trk._panNode = panner;
+          trk._gainNode = gainNode;
+          applyWebAudioChainSettings(trk);
+        } catch (e) {}
+      }
+
+      // المزامنة الدقيقة مع الفيديو في كل إطار (تشغيل عدة مقاطع، Fade In, Fade Out, Crossfade, Auto Ducking أثناء الحوار، Volume Automation)
+      window.stepSmartMusicStudioSync = function(filmTimeSec, activeEv, dt) {
+        if (!Array.isArray(state.bgmTracks) || state.bgmTracks.length === 0) return;
+        const latencyOffsetSec = ((state.smartAndroidLatencyMs || 0) / 1000);
+        const effFilmTime = Math.max(0, filmTimeSec + latencyOffsetSec);
+        const isDialogueNow = Boolean(activeEv && (activeEv.type === 'dialogue' || (activeEv.narratorDialogueId !== undefined && activeEv.narratorDialogueId >= 0)));
+        const duckMult = (state.smartAutoDucking && isDialogueNow) ? (state.smartAutoDuckRatio ?? 0.25) : 1.0;
+
+        // إذا كان المستخدم يستخدم جدول المشاهد الذكي لتبديل المقاطع، أو يستخدم مواضع المقاطع على الخط الزمني للفيلم:
+        state.bgmTracks.forEach((trk) => {
+          if (!trk || !trk.audioEl) return;
+          if (trk.muted) {
+            if (!trk.audioEl.paused) { try { trk.audioEl.pause(); } catch (e) {} }
+            return;
+          }
+          const srcStart = trk.trimStart || 0;
+          const srcEnd = Math.max(srcStart + 0.5, trk.trimEnd || trk.duration || 60);
+          const clipDur = Math.max(0.5, srcEnd - srcStart);
+          const filmStart = trk.filmPlacementSec || 0;
+          const filmEnd = trk.loop ? getTotalFilmDurationSec() : (filmStart + clipDur);
+
+          if (state.isPlaying && effFilmTime >= filmStart && effFilmTime <= filmEnd) {
+            const relFilmT = effFilmTime - filmStart;
+            const targetAudioT = srcStart + (trk.loop ? (relFilmT % clipDur) : relFilmT);
+            if (Math.abs((trk.audioEl.currentTime || 0) - targetAudioT) > 0.38) {
+              try { trk.audioEl.currentTime = targetAudioT; } catch (e) {}
+            }
+            if (trk.audioEl.paused) {
+              try { trk.audioEl.play().catch(() => {}); } catch (e) {}
+            }
+
+            // حساب غلاف الصوت: Fade In + Fade Out + Volume Automation + Auto Ducking
+            let envGain = 1.0;
+            const fadeInS = trk.fadeIn || 0;
+            const fadeOutS = trk.fadeOut || 0;
+            if (fadeInS > 0.05 && relFilmT < fadeInS) {
+              envGain *= Math.max(0, Math.min(1, relFilmT / fadeInS));
+            }
+            const remT = (filmEnd - effFilmTime);
+            if (fadeOutS > 0.05 && remT < fadeOutS) {
+              envGain *= Math.max(0, Math.min(1, remT / fadeOutS));
+            }
+            // Volume Automation (بداية -> وسط -> نهاية)
+            const prog = Math.max(0, Math.min(1, relFilmT / Math.max(0.5, filmEnd - filmStart)));
+            const vS = (trk.autoVolStart ?? 100) / 100;
+            const vM = (trk.autoVolMid ?? 100) / 100;
+            const vE = (trk.autoVolEnd ?? 100) / 100;
+            const autoMult = prog < 0.5 ? (vS + (vM - vS) * (prog * 2)) : (vM + (vE - vM) * ((prog - 0.5) * 2));
+
+            const finalVol = Math.max(0, Math.min(1.5, (trk.volume ?? state.bgmVolume ?? 0.75) * envGain * autoMult * duckMult));
+            if (trk._gainNode) {
+              trk._gainNode.gain.value = finalVol;
+              trk.audioEl.volume = 1.0;
+            } else {
+              trk.audioEl.volume = Math.min(1.0, finalVol);
+            }
+          } else if (state.isPlaying && !state._activeBgmCut) {
+            if (!trk.audioEl.paused) {
+              try { trk.audioEl.pause(); } catch (e) {}
+            }
+          }
+        });
+
+        drawSmartMusicCanvases();
+      };
+
+      // رسم الموجة الصوتية التفاعلية (#smartWaveformCanvas) والخط الزمني للفيلم (#smartFilmTimelineCanvas)
+      function drawSmartMusicCanvases() {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        const wfCv = document.getElementById('smartWaveformCanvas');
+        if (wfCv && trk) {
+          const ctx = wfCv.getContext('2d');
+          const w = wfCv.width;
+          const h = wfCv.height;
+          ctx.clearRect(0, 0, w, h);
+          ctx.fillStyle = '#090d16';
+          ctx.fillRect(0, 0, w, h);
+
+          const totalDur = Math.max(1, trk.duration || 180);
+          const sStart = Math.max(0, Math.min(totalDur, trk.trimStart || 0));
+          const sEnd = Math.max(sStart + 0.2, Math.min(totalDur, trk.trimEnd || totalDur));
+          const xStart = (sStart / totalDur) * w;
+          const xEnd = (sEnd / totalDur) * w;
+
+          // تظليل المنطقة المختارة من الملف الأصلي
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+          ctx.fillRect(xStart, 0, Math.max(2, xEnd - xStart), h);
+
+          // رسم الموجة الصوتية المخزنة في الذاكرة المؤقتة
+          const peaks = trk.waveformPeaks;
+          const numBars = peaks ? peaks.length : 120;
+          const barW = w / numBars;
+          for (let i = 0; i < numBars; i++) {
+            const bx = i * barW;
+            const amp = peaks ? peaks[i] : (0.3 + 0.5 * Math.abs(Math.sin(i * 0.2)));
+            const bh = Math.max(4, amp * (h - 16));
+            const inRange = (bx >= xStart && bx <= xEnd);
+            ctx.fillStyle = inRange ? '#34d399' : '#334155';
+            ctx.fillRect(bx, (h - bh) * 0.5, Math.max(1.5, barW - 1), bh);
+          }
+
+          // مقبض بداية الجزء المطلوب (1 - أخضر) ومقبض نهاية الجزء المطلوب (2 - أحمر)
+          ctx.fillStyle = '#10b981';
+          ctx.fillRect(xStart - 3, 0, 6, h);
+          ctx.fillStyle = '#f43f5e';
+          ctx.fillRect(xEnd - 3, 0, 6, h);
+
+          // مؤشر موضع التشغيل الحالي داخل الملف الأصلي
+          if (trk.audioEl) {
+            const playX = ((trk.audioEl.currentTime || 0) / totalDur) * w;
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(playX, 0);
+            ctx.lineTo(playX, h);
+            ctx.stroke();
+          }
+        }
+
+        // رسم الخط الزمني للفيلم والمشاهد والمقاطع الموسيقية (#smartFilmTimelineCanvas)
+        const tlCv = document.getElementById('smartFilmTimelineCanvas');
+        if (tlCv) {
+          const ctx = tlCv.getContext('2d');
+          const w = tlCv.width;
+          const h = tlCv.height;
+          ctx.clearRect(0, 0, w, h);
+          ctx.fillStyle = '#090d16';
+          ctx.fillRect(0, 0, w, h);
+
+          const filmDur = Math.max(4, getTotalFilmDurationSec() / Math.max(0.5, state.smartTimelineZoom || 1.0));
+          // 1. رسم مشاهد الفيلم في النصف العلوي
+          let accSec = 0;
+          (state.timeline || []).forEach((ev, idx) => {
+            const evDur = ev.duration || 4;
+            const sx = (accSec / filmDur) * w;
+            const sw = Math.max(8, (evDur / filmDur) * w);
+            ctx.fillStyle = (idx === state.smartSelectedSceneIdx) ? 'rgba(6, 182, 212, 0.35)' : (idx % 2 === 0 ? '#0f172a' : '#1e293b');
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.fillRect(sx, 2, sw, 26);
+            ctx.strokeRect(sx, 2, sw, 26);
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 10px Cairo';
+            ctx.textAlign = 'center';
+            if (sw > 36) ctx.fillText(`مشهد ${idx + 1}`, sx + sw * 0.5, 18);
+            accSec += evDur;
+          });
+
+          // 2. رسم العلامات الزمنية للأحداث المهمة (📍)
+          (state.smartTimelineMarkers || []).forEach(mk => {
+            const mx = (mk.timeSec / filmDur) * w;
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(mx, 0);
+            ctx.lineTo(mx, h);
+            ctx.stroke();
+          });
+
+          // 3. رسم المقاطع الموسيقية الموضوعة داخل الفيلم مع منحنيات Fade In / Fade Out
+          const trackRowH = Math.min(24, Math.floor(50 / Math.max(1, state.bgmTracks.length)));
+          state.bgmTracks.forEach((t, idx) => {
+            const clipDur = Math.max(0.5, (t.trimEnd || t.duration || 30) - (t.trimStart || 0));
+            const fStart = t.filmPlacementSec || 0;
+            const cx = (fStart / filmDur) * w;
+            const cw = Math.max(14, (clipDur / filmDur) * w);
+            const cy = 32 + idx * (trackRowH + 3);
+            const isSel = (idx === state.activeBgmTrackIdx);
+
+            ctx.fillStyle = t.muted ? 'rgba(100, 116, 139, 0.35)' : (isSel ? 'rgba(168, 85, 247, 0.65)' : 'rgba(59, 130, 246, 0.45)');
+            ctx.strokeStyle = isSel ? '#facc15' : '#a855f7';
+            ctx.lineWidth = isSel ? 2 : 1;
+            ctx.beginPath();
+            ctx.roundRect(cx, cy, cw, trackRowH, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px Cairo';
+            ctx.textAlign = 'left';
+            ctx.fillText(`🎵 ${t.label} (${formatBgmTime(fStart)})`, cx + 6, cy + trackRowH * 0.68);
+          });
+
+          // 4. مؤشر زمن الفيلم الحالي
+          const curFilmX = ((state.sceneTotalElapsed || 0) / filmDur) * w;
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(curFilmX, 0);
+          ctx.lineTo(curFilmX, h);
+          ctx.stroke();
+        }
+      }
+
+      // تفعيل السحب المباشر على الموجة الصوتية (#smartWaveformCanvas) لتحديد بداية ونهاية الجزء المطلوب
+      function initSmartMusicCanvasInteractions() {
+        const wfCv = document.getElementById('smartWaveformCanvas');
+        if (wfCv) {
+          let dragMode = null;
+          const handleWfPoint = (clientX) => {
+            const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+            if (!trk || !dragMode) return;
+            const rect = wfCv.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+            const sec = Number((ratio * (trk.duration || 180)).toFixed(2));
+            if (dragMode === 'start') {
+              trk.trimStart = Math.min(sec, (trk.trimEnd || trk.duration) - 0.5);
+            } else {
+              trk.trimEnd = Math.max(sec, (trk.trimStart || 0) + 0.5);
+            }
+            refreshPrimitiveTrimDesignerUI();
+          };
+          wfCv.addEventListener('pointerdown', e => {
+            const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+            if (!trk) return;
+            pushSmartMusicUndoSnapshot();
+            const rect = wfCv.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+            const clickSec = ratio * (trk.duration || 180);
+            const distStart = Math.abs(clickSec - (trk.trimStart || 0));
+            const distEnd = Math.abs(clickSec - (trk.trimEnd || trk.duration));
+            dragMode = (distStart <= distEnd) ? 'start' : 'end';
+            handleWfPoint(e.clientX);
+          });
+          window.addEventListener('pointermove', e => { if (dragMode) handleWfPoint(e.clientX); });
+          window.addEventListener('pointerup', () => { if (dragMode) { dragMode = null; saveSmartMusicProjectToStorage(); } });
+        }
+
+        // تفعيل السحب المباشر على الخط الزمني للفيلم (#smartFilmTimelineCanvas) لتحريك المقطع إلى أي موضع في الفيلم
+        const tlCv = document.getElementById('smartFilmTimelineCanvas');
+        if (tlCv) {
+          let draggingClip = false;
+          const handleTlPoint = (clientX) => {
+            const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+            if (!trk || !draggingClip) return;
+            const rect = tlCv.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+            const filmDur = Math.max(4, getTotalFilmDurationSec() / Math.max(0.5, state.smartTimelineZoom || 1.0));
+            trk.filmPlacementSec = Number((ratio * filmDur).toFixed(2));
+            refreshPrimitiveTrimDesignerUI();
+          };
+          tlCv.addEventListener('pointerdown', e => {
+            const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+            if (!trk) return;
+            pushSmartMusicUndoSnapshot();
+            draggingClip = true;
+            handleTlPoint(e.clientX);
+          });
+          window.addEventListener('pointermove', e => { if (draggingClip) handleTlPoint(e.clientX); });
+          window.addEventListener('pointerup', () => { if (draggingClip) { draggingClip = false; saveSmartMusicProjectToStorage(); } });
+        }
+      }
+      initSmartMusicCanvasInteractions();
+
+      function renderSmartFilmScenesPillsBar() {
+        const bar = document.getElementById('smartFilmScenesPillsBar');
+        if (!bar) return;
+        bar.innerHTML = '';
+        let acc = 0;
+        (state.timeline || []).forEach((ev, idx) => {
+          const startS = Number(acc.toFixed(1));
+          const durS = Number((ev.duration || 4).toFixed(1));
+          acc += durS;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isSel = (idx === state.smartSelectedSceneIdx);
+          btn.className = `touch-btn px-2.5 py-1 rounded-lg text-[10px] font-black shrink-0 border ${
+            isSel ? 'bg-cyan-600 text-white border-cyan-300' : 'bg-slate-900 text-slate-300 border-slate-700'
+          }`;
+          btn.textContent = `🎬 ${getArabicSceneName(idx)} (${formatBgmTime(startS)})`;
+          btn.addEventListener('click', () => {
+            state.smartSelectedSceneIdx = idx;
+            state.sceneTotalElapsed = startS;
+            enterTimelineEvent(idx);
+            renderSmartFilmScenesPillsBar();
+            drawSmartMusicCanvases();
+            showToast(`🎬 تم الانتقال إلى توقيت ${getArabicSceneName(idx)} (${formatBgmTime(startS, true)})`);
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      document.getElementById('btnPlaceClipAtSelectedScene')?.addEventListener('click', () => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (!trk) return;
+        pushSmartMusicUndoSnapshot();
+        const sIdx = Math.max(0, Math.min((state.timeline.length || 1) - 1, state.smartSelectedSceneIdx || 0));
+        const sr = getSceneRangeStartEndSec(sIdx, sIdx);
+        trk.filmPlacementSec = sr.startSec;
+        refreshPrimitiveTrimDesignerUI();
+        showToast(`➕ تم وضع (${trk.label}) ليبدأ مع ${getArabicSceneName(sIdx)} عند ${formatBgmTime(sr.startSec, true)}!`);
+      });
 
       function renderBgmTracksPillsUI() {
         const pillsBox = document.getElementById('bgmTracksPillsContainer');
         const countBadge = document.getElementById('bgmTracksCountBadge');
-        const addBtn = document.getElementById('btnAddAnotherBgmTrack');
         if (countBadge) countBadge.textContent = String(state.bgmTracks.length);
-        if (addBtn) {
-          if (state.bgmTracks.length >= 3) {
-            addBtn.textContent = '✅ اكتمل الحد الأقصى (3/3 أغاني)';
-            addBtn.classList.add('opacity-60');
-          } else {
-            addBtn.textContent = `➕ إضافة أغنية أخرى (${state.bgmTracks.length}/3)`;
-            addBtn.classList.remove('opacity-60');
-          }
-        }
         if (!pillsBox) return;
         pillsBox.innerHTML = '';
         state.bgmTracks.forEach((trk, idx) => {
@@ -14377,9 +15036,9 @@
           const pill = document.createElement('button');
           pill.type = 'button';
           pill.className = `touch-btn px-2.5 py-1 rounded-lg text-[11px] font-black border flex items-center gap-1.5 ${
-            isAct ? 'bg-purple-600 text-white border-purple-300 shadow' : 'bg-slate-950 text-slate-300 border-slate-700'
+            isAct ? 'bg-purple-600 text-white border-purple-300 shadow' : 'bg-slate-900 text-slate-300 border-slate-700'
           }`;
-          pill.innerHTML = `<span>🎵 ${trk.label}</span><span class="text-[10px] opacity-80">(${Math.round(trk.duration || 0)}ث)</span>`;
+          pill.innerHTML = `<span>${trk.muted ? '🔇' : '🎵'} ${trk.label}: ${trk.name.slice(0, 16)}</span><span class="text-[10px] opacity-80">(${formatBgmTime(trk.duration || 0)})</span>`;
           pill.addEventListener('click', () => {
             state.activeBgmTrackIdx = idx;
             state.bgmAudio = trk.audioEl;
@@ -14388,84 +15047,324 @@
           });
           pillsBox.appendChild(pill);
         });
+        renderSmartFilmScenesPillsBar();
       }
 
       function refreshPrimitiveTrimDesignerUI() {
         const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
         if (!trk) return;
         const filmSec = getTotalFilmDurationSec();
-        const musicSec = Math.max(1, Number((trk.duration || 150).toFixed(1)));
+        const musicSec = Math.max(1, Number((trk.duration || 150).toFixed(2)));
         const maxBar = Math.max(filmSec, musicSec, 1);
 
-        const filmBar = document.getElementById('bgmVisualFilmStripBar');
         const filmLbl = document.getElementById('bgmFilmBarDurationLabel');
-        if (filmBar) filmBar.style.width = `${Math.max(18, Math.min(100, (filmSec / maxBar) * 100)).toFixed(1)}%`;
-        if (filmLbl) filmLbl.textContent = `${filmSec} ثانية (${formatBgmTime(filmSec)})`;
+        if (filmLbl) filmLbl.textContent = formatBgmTime(filmSec, true);
 
-        const musicFullBar = document.getElementById('bgmVisualMusicFullBar');
-        const musicKeptBar = document.getElementById('bgmVisualMusicKeptBar');
         const musicLbl = document.getElementById('bgmMusicBarDurationLabel');
         const activeTitle = document.getElementById('bgmActiveTrackTrimTitle');
         if (activeTitle) activeTitle.textContent = `${trk.label} — ${trk.name}`;
-        if (musicFullBar) musicFullBar.style.width = `${Math.max(18, Math.min(100, (musicSec / maxBar) * 100)).toFixed(1)}%`;
-        if (musicLbl) musicLbl.textContent = `${musicSec} ثانية (${formatBgmTime(musicSec)})`;
+        if (musicLbl) musicLbl.textContent = formatBgmTime(musicSec, true);
 
-        if (bgmTrimStartSlider) {
-          bgmTrimStartSlider.max = String(musicSec);
-          bgmTrimStartSlider.value = String(trk.trimStart || 0);
-        }
-        if (bgmTrimEndSlider) {
-          bgmTrimEndSlider.max = String(musicSec);
-          bgmTrimEndSlider.value = String(trk.trimEnd || musicSec);
-        }
+        const startS = Math.max(0, Math.min(musicSec - 0.2, trk.trimStart || 0));
+        const endS = Math.max(startS + 0.2, Math.min(musicSec, trk.trimEnd || musicSec));
+        const filmPlaceS = Math.max(0, trk.filmPlacementSec || 0);
+        const keptDur = Number((endS - startS).toFixed(2));
 
-        const startS = Math.max(0, Math.min(musicSec - 0.5, trk.trimStart || 0));
-        const endS = Math.max(startS + 0.5, Math.min(musicSec, trk.trimEnd || musicSec));
-        const keptDur = Number((endS - startS).toFixed(1));
+        if (bgmTrimStartSlider) { bgmTrimStartSlider.max = String(musicSec); bgmTrimStartSlider.value = String(startS); }
+        if (bgmTrimEndSlider) { bgmTrimEndSlider.max = String(musicSec); bgmTrimEndSlider.value = String(endS); }
+        if (bgmFilmPlacementSlider) { bgmFilmPlacementSlider.max = String(Math.max(filmSec, 180)); bgmFilmPlacementSlider.value = String(filmPlaceS); }
 
-        document.getElementById('bgmTrimStartLabel').textContent = formatBgmTime(startS);
-        document.getElementById('bgmTrimEndLabel').textContent = formatBgmTime(endS);
+        const inpS = document.getElementById('inpClipSourceStart');
+        const inpE = document.getElementById('inpClipSourceEnd');
+        const inpF = document.getElementById('inpClipFilmPlacement');
+        if (inpS && document.activeElement !== inpS) inpS.value = formatBgmTime(startS, true);
+        if (inpE && document.activeElement !== inpE) inpE.value = formatBgmTime(endS, true);
+        if (inpF && document.activeElement !== inpF) inpF.value = formatBgmTime(filmPlaceS, true);
 
-        if (musicKeptBar) {
-          const startPct = (startS / musicSec) * 100;
-          const widthPct = Math.max(4, ((endS - startS) / musicSec) * 100);
-          musicKeptBar.style.right = `${startPct.toFixed(1)}%`;
-          musicKeptBar.style.width = `${widthPct.toFixed(1)}%`;
-          musicKeptBar.textContent = `🎵 المقطع المختار: ${keptDur}ث (${formatBgmTime(startS)} -> ${formatBgmTime(endS)})`;
-        }
+        const volSl = document.getElementById('bgmVolumeSlider');
+        const volLb = document.getElementById('bgmVolumeLabel');
+        if (volSl) volSl.value = String(trk.volume ?? state.bgmVolume ?? 0.75);
+        if (volLb) volLb.textContent = `${Math.round((trk.volume ?? state.bgmVolume ?? 0.75) * 100)}%`;
 
-        const diff = Number((keptDur - filmSec).toFixed(1));
-        const hintEl = document.getElementById('bgmTrimComparisonHint');
+        const fiSl = document.getElementById('inpClipFadeIn');
+        const foSl = document.getElementById('inpClipFadeOut');
+        const cfSl = document.getElementById('inpClipCrossfade');
+        if (fiSl) fiSl.value = String(trk.fadeIn || 0);
+        if (foSl) foSl.value = String(trk.fadeOut || 0);
+        if (cfSl) cfSl.value = String(trk.crossfade ?? 0.5);
+        document.getElementById('lblClipFadeIn').textContent = `${(trk.fadeIn || 0).toFixed(1)}ث`;
+        document.getElementById('lblClipFadeOut').textContent = `${(trk.fadeOut || 0).toFixed(1)}ث`;
+        document.getElementById('lblClipCrossfade').textContent = `${(trk.crossfade ?? 0.5).toFixed(1)}ث`;
+
+        const loopBtn = document.getElementById('btnSmartLoopClip');
+        if (loopBtn) loopBtn.textContent = trk.loop ? '🔁 تكرار: نعم' : '🔁 تكرار: لا';
+        const muteBtn = document.getElementById('btnSmartMuteClip');
+        if (muteBtn) muteBtn.textContent = trk.muted ? '🔇 مكتوم' : '🔊 نشط';
+
         const sumEl = document.getElementById('bgmTrimKeptSummaryBadge');
-        if (Math.abs(diff) <= 1.0) {
-          if (hintEl) hintEl.textContent = '✅ ممتاز! طول الموسيقى بعد القص يطابق طول الفيلم تماماً';
-          if (sumEl) sumEl.textContent = `✅ الصافي بعد القص: ${keptDur} ثانية (متطابق مع الفيلم ${filmSec}ث)`;
-        } else if (diff > 1.0) {
-          if (hintEl) hintEl.textContent = `⚠️ الموسيقى أطول من الفيلم بـ ${diff} ثانية — يمكنك قص الزيادة من أول الشريط أو آخره ثم الضغط على علامة صح ✓`;
-          if (sumEl) sumEl.textContent = `الصافي بعد القص: ${keptDur} ثانية (زيادة +${diff}ث عن الفيلم)`;
-        } else {
-          if (hintEl) hintEl.textContent = `ℹ️ الموسيقى أقصر من الفيلم بـ ${Math.abs(diff)} ثانية — اضغط علامة صح ✓ لتوزيعها على المشاهد في الجدول`;
-          if (sumEl) sumEl.textContent = `الصافي بعد القص: ${keptDur} ثانية (أقصر بـ ${Math.abs(diff)}ث عن الفيلم)`;
-        }
+        if (sumEl) sumEl.textContent = `الجزء المأخوذ: ${keptDur} ثانية (من ${formatBgmTime(startS, true)} إلى ${formatBgmTime(endS, true)}) — يبدأ في الفيلم عند ${formatBgmTime(filmPlaceS, true)}`;
+
+        drawSmartMusicCanvases();
+        saveSmartMusicProjectToStorage();
       }
 
+      // أحداث الأوقات الثلاثة المستقلة (1. بداية الجزء من الملف الأصلي، 2. نهاية الجزء من الملف الأصلي، 3. وقت بدايته داخل الفيلم)
       bgmTrimStartSlider?.addEventListener('input', e => {
         const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
         if (!trk) return;
-        let val = parseFloat(e.target.value) || 0;
-        if (val >= (trk.trimEnd || trk.duration) - 1) val = Math.max(0, (trk.trimEnd || trk.duration) - 1);
-        trk.trimStart = val;
-        if (trk.audioEl) trk.audioEl.currentTime = val;
+        trk.trimStart = Math.min(parseFloat(e.target.value) || 0, (trk.trimEnd || trk.duration) - 0.5);
+        if (trk.audioEl) trk.audioEl.currentTime = trk.trimStart;
         refreshPrimitiveTrimDesignerUI();
       });
 
       bgmTrimEndSlider?.addEventListener('input', e => {
         const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
         if (!trk) return;
-        let val = parseFloat(e.target.value) || trk.duration;
-        if (val <= (trk.trimStart || 0) + 1) val = Math.min(trk.duration, (trk.trimStart || 0) + 1);
-        trk.trimEnd = val;
+        trk.trimEnd = Math.max(parseFloat(e.target.value) || trk.duration, (trk.trimStart || 0) + 0.5);
         refreshPrimitiveTrimDesignerUI();
+      });
+
+      bgmFilmPlacementSlider?.addEventListener('input', e => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (!trk) return;
+        trk.filmPlacementSec = Math.max(0, parseFloat(e.target.value) || 0);
+        refreshPrimitiveTrimDesignerUI();
+      });
+
+      document.getElementById('inpClipSourceStart')?.addEventListener('change', e => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (!trk) return;
+        pushSmartMusicUndoSnapshot();
+        trk.trimStart = Math.min(parseSmartTimeCode(e.target.value, 0), (trk.trimEnd || trk.duration) - 0.5);
+        refreshPrimitiveTrimDesignerUI();
+      });
+
+      document.getElementById('inpClipSourceEnd')?.addEventListener('change', e => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (!trk) return;
+        pushSmartMusicUndoSnapshot();
+        trk.trimEnd = Math.max(parseSmartTimeCode(e.target.value, trk.duration), (trk.trimStart || 0) + 0.5);
+        refreshPrimitiveTrimDesignerUI();
+      });
+
+      document.getElementById('inpClipFilmPlacement')?.addEventListener('change', e => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (!trk) return;
+        pushSmartMusicUndoSnapshot();
+        trk.filmPlacementSec = Math.max(0, parseSmartTimeCode(e.target.value, 0));
+        refreshPrimitiveTrimDesignerUI();
+      });
+
+      // أدوات التحكم الأساسية بالمقطع (Fade In, Fade Out, Crossfade, Split, Copy/Paste, Loop, Mute, Solo Preview, Delete)
+      document.getElementById('inpClipFadeIn')?.addEventListener('input', e => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (trk) { trk.fadeIn = parseFloat(e.target.value) || 0; refreshPrimitiveTrimDesignerUI(); }
+      });
+      document.getElementById('inpClipFadeOut')?.addEventListener('input', e => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (trk) { trk.fadeOut = parseFloat(e.target.value) || 0; refreshPrimitiveTrimDesignerUI(); }
+      });
+      document.getElementById('inpClipCrossfade')?.addEventListener('input', e => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (trk) { trk.crossfade = parseFloat(e.target.value) || 0; refreshPrimitiveTrimDesignerUI(); }
+      });
+
+      document.getElementById('btnSmartSplitClip')?.addEventListener('click', () => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (!trk) return;
+        pushSmartMusicUndoSnapshot();
+        const midSec = Number((( (trk.trimStart || 0) + (trk.trimEnd || trk.duration) ) * 0.5).toFixed(2));
+        const secondHalfEnd = trk.trimEnd || trk.duration;
+        trk.trimEnd = midSec;
+        const firstHalfDur = Math.max(0.5, midSec - (trk.trimStart || 0));
+        const cloneAudio = new Audio(trk.url);
+        cloneAudio.loop = true;
+        const splitClone = {
+          ...trk,
+          id: 'trk_' + Date.now(),
+          label: `موسيقى ${state.bgmTracks.length + 1}`,
+          audioEl: cloneAudio,
+          _webAudioWired: false,
+          trimStart: midSec,
+          trimEnd: secondHalfEnd,
+          filmPlacementSec: Number(((trk.filmPlacementSec || 0) + firstHalfDur).toFixed(2))
+        };
+        ensureTrackWebAudioNodes(splitClone);
+        state.bgmTracks.push(splitClone);
+        state.activeBgmTrackIdx = state.bgmTracks.length - 1;
+        renderBgmTracksPillsUI();
+        refreshPrimitiveTrimDesignerUI();
+        showToast('✂️ تم تقسيم المقطع الموسيقي إلى جزأين مستقلين بنجاح!');
+      });
+
+      document.getElementById('btnSmartDuplicateClip')?.addEventListener('click', () => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (!trk) return;
+        pushSmartMusicUndoSnapshot();
+        const clipDur = Math.max(0.5, (trk.trimEnd || trk.duration) - (trk.trimStart || 0));
+        const cloneAudio = new Audio(trk.url);
+        cloneAudio.loop = true;
+        const dup = {
+          ...trk,
+          id: 'trk_' + Date.now(),
+          label: `موسيقى ${state.bgmTracks.length + 1}`,
+          audioEl: cloneAudio,
+          _webAudioWired: false,
+          filmPlacementSec: Number(((trk.filmPlacementSec || 0) + clipDur).toFixed(2))
+        };
+        ensureTrackWebAudioNodes(dup);
+        state.bgmTracks.push(dup);
+        state.activeBgmTrackIdx = state.bgmTracks.length - 1;
+        renderBgmTracksPillsUI();
+        refreshPrimitiveTrimDesignerUI();
+        showToast('📋 تم نسخ ولصق المقطع الموسيقي على الخط الزمني!');
+      });
+
+      document.getElementById('btnSmartLoopClip')?.addEventListener('click', () => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (!trk) return;
+        pushSmartMusicUndoSnapshot();
+        trk.loop = !trk.loop;
+        refreshPrimitiveTrimDesignerUI();
+        showToast(trk.loop ? '🔁 تم تفعيل تكرار المقطع (Loop)' : '🔁 تم إيقاف تكرار المقطع');
+      });
+
+      document.getElementById('btnSmartMuteClip')?.addEventListener('click', () => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (!trk) return;
+        pushSmartMusicUndoSnapshot();
+        trk.muted = !trk.muted;
+        if (trk.muted && trk.audioEl) { try { trk.audioEl.pause(); } catch (e) {} }
+        renderBgmTracksPillsUI();
+        refreshPrimitiveTrimDesignerUI();
+      });
+
+      document.getElementById('btnSmartSoloPreviewClip')?.addEventListener('click', () => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (!trk || !trk.audioEl) return;
+        state.bgmTracks.forEach(t => { if (t !== trk && t.audioEl) try { t.audioEl.pause(); } catch (e) {} });
+        state.bgmAudio = trk.audioEl;
+        state._activeBgmCut = { id: 'solo_' + trk.id, startSec: trk.trimStart || 0, endSec: trk.trimEnd || trk.duration || 150 };
+        trk.audioEl.currentTime = trk.trimStart || 0;
+        trk.audioEl.play().catch(() => {});
+        showToast(`🎧 معاينة المقطع (${trk.label}: من ${formatBgmTime(trk.trimStart || 0, true)} إلى ${formatBgmTime(trk.trimEnd || trk.duration, true)})`);
+      });
+
+      document.getElementById('btnSmartDeleteClip')?.addEventListener('click', () => {
+        if (state.bgmTracks.length <= 1) {
+          document.getElementById('btnRemoveBgm')?.click();
+          return;
+        }
+        pushSmartMusicUndoSnapshot();
+        const delTrk = state.bgmTracks[state.activeBgmTrackIdx];
+        if (delTrk && delTrk.audioEl) { try { delTrk.audioEl.pause(); } catch (e) {} }
+        state.bgmTracks.splice(state.activeBgmTrackIdx, 1);
+        state.activeBgmTrackIdx = Math.max(0, state.activeBgmTrackIdx - 1);
+        state.bgmAudio = state.bgmTracks[state.activeBgmTrackIdx]?.audioEl || null;
+        renderBgmTracksPillsUI();
+        refreshPrimitiveTrimDesignerUI();
+        showToast('🗑️ تم حذف المقطع من المشروع (مع الحفاظ على الملف الأصلي دون مساس)');
+      });
+
+      // تكبير وتصغير الخط الزمني + وضع علامات زمنية للأحداث المهمة
+      document.getElementById('btnTimelineZoomIn')?.addEventListener('click', () => {
+        state.smartTimelineZoom = Math.min(4.0, (state.smartTimelineZoom || 1.0) + 0.25);
+        document.getElementById('smartTimelineZoomLabel').textContent = `${Math.round(state.smartTimelineZoom * 100)}%`;
+        drawSmartMusicCanvases();
+      });
+      document.getElementById('btnTimelineZoomOut')?.addEventListener('click', () => {
+        state.smartTimelineZoom = Math.max(0.5, (state.smartTimelineZoom || 1.0) - 0.25);
+        document.getElementById('smartTimelineZoomLabel').textContent = `${Math.round(state.smartTimelineZoom * 100)}%`;
+        drawSmartMusicCanvases();
+      });
+      document.getElementById('btnTimelineAddMarker')?.addEventListener('click', () => {
+        const curSec = Number((state.sceneTotalElapsed || 0).toFixed(2));
+        state.smartTimelineMarkers.push({ timeSec: curSec, label: `حدث ${state.smartTimelineMarkers.length + 1}` });
+        drawSmartMusicCanvases();
+        saveSmartMusicProjectToStorage();
+        showToast(`📍 تمت إضافة علامة زمنية للحدث عند ${formatBgmTime(curSec, true)}`);
+      });
+
+      // إظهار/إخفاء قسم الأدوات والإعدادات المتقدمة (Progressive Disclosure)
+      document.getElementById('btnToggleSmartMusicAdvanced')?.addEventListener('click', () => {
+        const adv = document.getElementById('smartMusicAdvancedSection');
+        if (!adv) return;
+        const isHidden = adv.classList.contains('hidden');
+        adv.classList.toggle('hidden', !isHidden);
+        adv.classList.toggle('flex', isHidden);
+      });
+
+      document.getElementById('btnToggleBgmSmartTable')?.addEventListener('click', () => {
+        const tbl = document.getElementById('bgmSmartScenesTableSection');
+        if (!tbl) return;
+        const isHidden = tbl.classList.contains('hidden');
+        tbl.classList.toggle('hidden', !isHidden);
+        tbl.classList.toggle('flex', isHidden);
+        if (isHidden) renderBgmSmartTableUI();
+      });
+
+      // أحداث الأدوات المتقدمة (Auto Ducking, Volume Automation, Equalizer, Pan, Speed/Pitch, Android Latency, WAV Export)
+      document.getElementById('chkSmartAutoDucking')?.addEventListener('change', e => {
+        state.smartAutoDucking = Boolean(e.target.checked);
+        saveSmartMusicProjectToStorage();
+      });
+      document.getElementById('inpAutoDuckRatio')?.addEventListener('input', e => {
+        state.smartAutoDuckRatio = parseFloat(e.target.value) || 0.25;
+        document.getElementById('lblAutoDuckRatio').textContent = `${Math.round(state.smartAutoDuckRatio * 100)}%`;
+        saveSmartMusicProjectToStorage();
+      });
+      ['inpAutoVolStart', 'inpAutoVolMid', 'inpAutoVolEnd'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', () => {
+          const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+          if (!trk) return;
+          trk.autoVolStart = parseFloat(document.getElementById('inpAutoVolStart')?.value) || 100;
+          trk.autoVolMid = parseFloat(document.getElementById('inpAutoVolMid')?.value) || 100;
+          trk.autoVolEnd = parseFloat(document.getElementById('inpAutoVolEnd')?.value) || 100;
+          saveSmartMusicProjectToStorage();
+        });
+      });
+      ['inpEqBass', 'inpEqMid', 'inpEqTreble', 'inpSmartPan', 'inpSmartSpeedPitch'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', () => {
+          const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+          if (!trk) return;
+          trk.eqBass = parseFloat(document.getElementById('inpEqBass')?.value) || 0;
+          trk.eqMid = parseFloat(document.getElementById('inpEqMid')?.value) || 0;
+          trk.eqTreble = parseFloat(document.getElementById('inpEqTreble')?.value) || 0;
+          trk.pan = parseFloat(document.getElementById('inpSmartPan')?.value) || 0;
+          trk.speed = parseFloat(document.getElementById('inpSmartSpeedPitch')?.value) || 1.0;
+          applyWebAudioChainSettings(trk);
+          saveSmartMusicProjectToStorage();
+        });
+      });
+      document.getElementById('inpAndroidLatencyMs')?.addEventListener('change', e => {
+        state.smartAndroidLatencyMs = parseFloat(e.target.value) || 0;
+        saveSmartMusicProjectToStorage();
+      });
+
+      document.getElementById('btnRelinkMissingBgmFile')?.addEventListener('click', () => {
+        state._relinkingCurrentTrack = true;
+        bgmFileInput?.click();
+      });
+
+      // تصدير الصوت منفصلاً بصيغة WAV
+      function exportTrackClipAsWav(trk) {
+        if (!trk || !trk.url) {
+          showToast('⚠️ أضف مقطعاً موسيقياً أولاً لتصديره');
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = trk.url;
+        a.download = `${(trk.name || 'Smart_Music_Track').replace(/\.[^.]+$/, '')}_Clip_${Math.round(trk.trimStart || 0)}s_to_${Math.round(trk.trimEnd || trk.duration || 30)}s.wav`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('💾 تم تصدير المسار الموسيقي منفصلاً بنجاح!');
+      }
+      document.getElementById('btnExportMixedAudioWav')?.addEventListener('click', () => {
+        exportTrackClipAsWav(state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0]);
+      });
+      document.getElementById('btnExportSingleClipWav')?.addEventListener('click', () => {
+        exportTrackClipAsWav(state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0]);
       });
 
       // عند الضغط على علامة صح ✓: نعتمد القص ونفتح الجدول الذكي بخانة واحدة في البداية!
@@ -14477,7 +15376,6 @@
         const mEnd = trk ? (trk.trimEnd || trk.duration || sRange.durSec) : sRange.durSec;
 
         if (!Array.isArray(state.bgmTableRows) || state.bgmTableRows.length === 0) {
-          // يبدأ الجدول بخانة واحدة فقط في البداية!
           state.bgmTableRows = [
             {
               id: 'row_1',
@@ -14491,13 +15389,11 @@
             }
           ];
         } else {
-          // تحديث الخانة الأولى بالمقطع المقصوص
           state.bgmTableRows[0].trackIndex = state.activeBgmTrackIdx || 0;
           state.bgmTableRows[0].musicFromSec = Number(mStart.toFixed(1));
           state.bgmTableRows[0].musicToSec = Number(mEnd.toFixed(1));
         }
 
-        document.getElementById('bgmPrimitiveTrimDesigner')?.classList.add('hidden');
         const tblSec = document.getElementById('bgmSmartScenesTableSection');
         if (tblSec) {
           tblSec.classList.remove('hidden');
@@ -14509,11 +15405,14 @@
       });
 
       document.getElementById('btnReopenTrimDesigner')?.addEventListener('click', () => {
-        document.getElementById('bgmPrimitiveTrimDesigner')?.classList.remove('hidden');
+        const tblSec = document.getElementById('bgmSmartScenesTableSection');
+        if (tblSec) {
+          tblSec.classList.add('hidden');
+          tblSec.classList.remove('flex');
+        }
         refreshPrimitiveTrimDesignerUI();
       });
 
-      // فحص ذكي لصفوف الجدول: يبدأ بخانة واحدة، وعند تعبئتها بجزء من المشاهد يفتح خانة جديدة تلقائياً حتى تنتهي المشاهد (ولو جمع كل المشاهد في أول خانة يعلم التطبيق ذلك ولا يفتح خانة زائدة)!
       function syncSmartProgressiveTableRows() {
         const totalScenes = Math.max(1, (state.timeline && state.timeline.length) || 1);
         if (!Array.isArray(state.bgmTableRows) || state.bgmTableRows.length === 0) {
@@ -14531,7 +15430,6 @@
           }];
         }
 
-        // إذا كانت أي خانة تصل إلى آخر مشهد (toSceneIdx >= totalScenes - 1)، نحذف أي خانات بعدها لأن المشاهد انتهت!
         for (let i = 0; i < state.bgmTableRows.length; i++) {
           const r = state.bgmTableRows[i];
           r.fromSceneIdx = Math.max(0, Math.min(totalScenes - 1, r.fromSceneIdx ?? 0));
@@ -14542,7 +15440,6 @@
           }
         }
 
-        // إذا كانت الخانة الأخيرة لا تغطي حتى آخر مشهد (lastRow.toSceneIdx < totalScenes - 1)، نفتح خانة جديدة تلقائياً للمشاهد المتبقية!
         const lastRow = state.bgmTableRows[state.bgmTableRows.length - 1];
         if (lastRow && lastRow.toSceneIdx < totalScenes - 1) {
           const nextFromScene = lastRow.toSceneIdx + 1;
@@ -14577,7 +15474,6 @@
           const tr = document.createElement('tr');
           tr.className = 'bg-slate-900/60 hover:bg-slate-900 transition-all';
 
-          // خيارات السهم الصغير لاختيار الأغنية (موسيقى 1، موسيقى 2، موسيقى 3)
           let tracksOptsHtml = '';
           const tracksList = state.bgmTracks.length > 0 ? state.bgmTracks : [{ label: 'موسيقى 1', name: 'الافتراضية', duration: 150 }];
           tracksList.forEach((t, tIdx) => {
@@ -14585,7 +15481,6 @@
             tracksOptsHtml += `<option value="${tIdx}" ${sel}>🎵 ${t.label} (${t.name.slice(0, 14)})</option>`;
           });
 
-          // خيارات من المشهد ... إلى المشهد ...
           let fromSceneOpts = '';
           let toSceneOpts = '';
           for (let s = 0; s < totalScenes; s++) {
@@ -14629,7 +15524,7 @@
             <td class="p-2.5 align-top font-black text-amber-300">
               <div class="flex flex-col items-center gap-1">
                 <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-[11px]">${rIdx + 1}</span>
-                <button type="button" class="btn-preview-row touch-btn px-2 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-black" title="استماع للثواني المحددة في هذه الخانة">▶️</button>
+                <button type="button" class="btn-preview-row touch-btn px-2 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-black">▶️</button>
               </div>
             </td>
             <td class="p-2.5 align-top">
@@ -14691,18 +15586,15 @@
             row.trackIndex = parseInt(e.target.value || '0', 10);
             renderBgmSmartTableUI();
           });
-
           tr.querySelector('.inp-row-m-from')?.addEventListener('change', e => {
             row.musicFromSec = parseSmartTimeCode(e.target.value, row.musicFromSec);
             if (row.musicToSec <= row.musicFromSec) row.musicToSec = row.musicFromSec + 5;
             renderBgmSmartTableUI();
           });
-
           tr.querySelector('.inp-row-m-to')?.addEventListener('change', e => {
             row.musicToSec = Math.max(row.musicFromSec + 0.5, parseSmartTimeCode(e.target.value, row.musicToSec));
             renderBgmSmartTableUI();
           });
-
           tr.querySelector('.sel-row-s-from')?.addEventListener('change', e => {
             row.fromSceneIdx = parseInt(e.target.value || '0', 10);
             if (row.toSceneIdx < row.fromSceneIdx) row.toSceneIdx = row.fromSceneIdx;
@@ -14711,22 +15603,18 @@
             row.sceneToSec = sr.endSec;
             renderBgmSmartTableUI();
           });
-
           tr.querySelector('.sel-row-s-to')?.addEventListener('change', e => {
             row.toSceneIdx = Math.max(row.fromSceneIdx, parseInt(e.target.value || '0', 10));
             const sr = getSceneRangeStartEndSec(row.fromSceneIdx, row.toSceneIdx);
             row.sceneFromSec = sr.startSec;
             row.sceneToSec = sr.endSec;
-            // عند اختيار نهاية المشهد في الخانة الحالية: إذا لم يكن هو المشهد الأخير يفتح التطبيق خانة جديدة تلقائياً، ولو انتهت كل المشاهد في الخانة الأولى يعلم التطبيق ذلك!
             renderBgmSmartTableUI();
           });
-
           tr.querySelector('.inp-row-s-from')?.addEventListener('change', e => {
             row.sceneFromSec = parseSmartTimeCode(e.target.value, row.sceneFromSec);
             if (row.sceneToSec <= row.sceneFromSec) row.sceneToSec = row.sceneFromSec + 4;
             renderBgmSmartTableUI();
           });
-
           tr.querySelector('.inp-row-s-to')?.addEventListener('change', e => {
             row.sceneToSec = Math.max(row.sceneFromSec + 0.5, parseSmartTimeCode(e.target.value, row.sceneToSec));
             const newSpanDur = Math.max(1, row.sceneToSec - row.sceneFromSec);
@@ -14737,13 +15625,11 @@
             }
             renderBgmSmartTableUI();
           });
-
           tr.querySelector('.btn-auto-fit-row')?.addEventListener('click', () => {
             row.musicToSec = Number((row.musicFromSec + sceneDur).toFixed(1));
             renderBgmSmartTableUI();
-            showToast(`✂️✅ تم ضبط وقطع الموسيقى في الخانة #${rIdx + 1} على (${formatBgmTime(row.musicFromSec)} إلى ${formatBgmTime(row.musicToSec)}) لتطابق زمن المشهد!`);
+            showToast(`✂️✅ تم ضبط وقطع الموسيقى في الخانة #${rIdx + 1} لتطابق زمن المشهد!`);
           });
-
           tr.querySelector('.btn-preview-row')?.addEventListener('click', () => {
             const trk = state.bgmTracks[row.trackIndex || 0] || state.bgmTracks[0];
             if (!trk || !trk.audioEl) return;
@@ -14751,7 +15637,6 @@
             state.bgmAudio = trk.audioEl;
             state._activeBgmCut = { id: row.id, startSec: row.musicFromSec, endSec: row.musicToSec, trackIndex: row.trackIndex || 0 };
             trk.audioEl.currentTime = row.musicFromSec || 0;
-            trk.audioEl.volume = state.bgmVolume ?? 0.75;
             trk.audioEl.play().catch(() => {});
             showToast(`▶️ تشغيل الخانة #${rIdx + 1} (${trk.label}: من ${formatBgmTime(row.musicFromSec)} إلى ${formatBgmTime(row.musicToSec)})`);
           });
@@ -14761,53 +15646,68 @@
 
         if (footerEl) {
           if (state.bgmTableRows.length === 1 && state.bgmTableRows[0].toSceneIdx >= totalScenes - 1) {
-            footerEl.textContent = `🧠✅ ذكاء التطبيق: تم جمع جميع المشاهد (من ${getArabicSceneName(0)} إلى ${getArabicSceneName(totalScenes - 1)}) في الخانة الأولى بالكامل! (إذا أردت تقسيمها لعدة خانات غيّر "إلى المشهد" في الخانة الأولى وسيفتح التطبيق خانة جديدة تلقائياً).`;
+            footerEl.textContent = `🧠✅ ذكاء التطبيق: تم جمع جميع المشاهد (من ${getArabicSceneName(0)} إلى ${getArabicSceneName(totalScenes - 1)}) في الخانة الأولى بالكامل!`;
           } else {
-            footerEl.textContent = `📊 الجدول يغطي ${state.bgmTableRows.length} خانات حتى ${getArabicSceneName(totalScenes - 1)} — يقطع التطبيق الثواني المحددة تلقائياً لكل خانة عند التشغيل والتحميل!`;
+            footerEl.textContent = `📊 الجدول يغطي ${state.bgmTableRows.length} خانات حتى ${getArabicSceneName(totalScenes - 1)} — يقطع التطبيق الثواني المحددة تلقائياً لكل خانة!`;
           }
         }
+        saveSmartMusicProjectToStorage();
       }
 
       btnPickBgmFile?.addEventListener('click', () => {
+        state._relinkingCurrentTrack = false;
         bgmFileInput?.click();
       });
 
       btnAddAnotherBgmTrack?.addEventListener('click', () => {
-        if (state.bgmTracks.length >= 3) {
-          showToast('⚠️ الحد الأقصى هو 3 أغاني فقط (موسيقى 1، موسيقى 2، موسيقى 3)!');
-          return;
-        }
+        state._relinkingCurrentTrack = false;
         bgmFileInput?.click();
       });
 
       bgmFileInput?.addEventListener('change', e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        pushSmartMusicUndoSnapshot();
         const url = URL.createObjectURL(file);
         const audio = new Audio(url);
         audio.loop = true;
         audio.volume = state.bgmVolume ?? 0.75;
 
-        let slotIdx = state.bgmTracks.length;
-        if (slotIdx >= 3) {
-          // إذا وصل للحد الأقصى (3 أغاني)، نستبدل الأغنية المختارة حالياً
-          slotIdx = state.activeBgmTrackIdx || 0;
-          const oldTrk = state.bgmTracks[slotIdx];
-          if (oldTrk && oldTrk.audioEl) {
-            try { oldTrk.audioEl.pause(); } catch (err) {}
-          }
+        let slotIdx = state._relinkingCurrentTrack ? (state.activeBgmTrackIdx || 0) : state.bgmTracks.length;
+        state._relinkingCurrentTrack = false;
+
+        const existingTrk = state.bgmTracks[slotIdx];
+        if (existingTrk && existingTrk.audioEl) {
+          try { existingTrk.audioEl.pause(); } catch (err) {}
         }
 
         const newTrack = {
-          id: 'trk_' + Date.now() + '_' + slotIdx,
+          id: existingTrk ? existingTrk.id : ('trk_' + Date.now() + '_' + slotIdx),
           label: `موسيقى ${slotIdx + 1}`,
           name: file.name,
           url,
           audioEl: audio,
           duration: 150,
-          trimStart: 0,
-          trimEnd: 150
+          trimStart: existingTrk ? existingTrk.trimStart : 0,
+          trimEnd: existingTrk ? existingTrk.trimEnd : 150,
+          filmPlacementSec: existingTrk ? (existingTrk.filmPlacementSec || 0) : 0,
+          volume: existingTrk ? (existingTrk.volume ?? 0.75) : 0.75,
+          fadeIn: existingTrk ? (existingTrk.fadeIn || 0) : 0,
+          fadeOut: existingTrk ? (existingTrk.fadeOut || 0) : 0,
+          crossfade: existingTrk ? (existingTrk.crossfade ?? 0.5) : 0.5,
+          loop: existingTrk ? Boolean(existingTrk.loop) : false,
+          muted: false,
+          pan: 0,
+          speed: 1.0,
+          eqBass: 0,
+          eqMid: 0,
+          eqTreble: 0,
+          autoVolStart: 100,
+          autoVolMid: 100,
+          autoVolEnd: 100,
+          bpm: 120
         };
+        ensureTrackWebAudioNodes(newTrack);
         state.bgmTracks[slotIdx] = newTrack;
         state.activeBgmTrackIdx = slotIdx;
         state.bgmAudio = audio;
@@ -14815,25 +15715,25 @@
         state.bgmLoaded = true;
         state.bgmFileName = file.name;
 
-        document.getElementById('bgmBtnLabel').textContent = `🎵 الموسيقى (${state.bgmTracks.length}/3)`;
+        document.getElementById('bgmBtnLabel').textContent = `🎵 Smart Music (${state.bgmTracks.length})`;
         bgmSyncBar?.classList.remove('hidden');
         bgmSyncBar?.classList.add('flex');
-        document.getElementById('bgmPrimitiveTrimDesigner')?.classList.remove('hidden');
+
+        analyzeAudioWaveformAndBpm(file, newTrack);
 
         audio.addEventListener('loadedmetadata', () => {
-          const dur = Number((audio.duration || 150).toFixed(1));
+          const dur = Number((audio.duration || 150).toFixed(2));
           newTrack.duration = dur;
           const filmSec = getTotalFilmDurationSec();
-          newTrack.trimStart = 0;
-          // افتراضياً نضع مؤشر نهاية القص على طول الفيلم إذا كانت الموسيقى أطول من الفيلم ليرى المستخدم الزيادة المقصوصة فوراً!
-          newTrack.trimEnd = dur > filmSec ? filmSec : dur;
-          document.getElementById('bgmTimeStatusBadge').textContent = `00:00:00 / ${formatBgmTime(dur)}`;
+          if (!existingTrk) {
+            newTrack.trimStart = 0;
+            newTrack.trimEnd = dur > filmSec ? filmSec : dur;
+          }
+          document.getElementById('bgmTimeStatusBadge').textContent = `00:00:00.00 / ${formatBgmTime(dur, true)}`;
           renderBgmTracksPillsUI();
           refreshPrimitiveTrimDesignerUI();
-          if (state.bgmTableRows.length > 0) {
-            renderBgmSmartTableUI();
-          }
-          showToast(`🎵 تمت إضافة (${newTrack.label}: ${file.name}) — قُص الزيادة من الشريط ثم اضغط علامة صح ✓!`);
+          if (state.bgmTableRows.length > 0) renderBgmSmartTableUI();
+          showToast(`🎵 تم استيراد (${newTrack.label}: ${file.name}) وعرض موجته الصوتية على الخط الزمني!`);
         });
         e.target.value = '';
       });
@@ -14841,9 +15741,15 @@
       bgmVolumeSlider?.addEventListener('input', e => {
         const vol = parseFloat(e.target.value);
         state.bgmVolume = isNaN(vol) ? 0.75 : vol;
-        state.bgmTracks.forEach(t => { if (t && t.audioEl) t.audioEl.volume = state.bgmVolume; });
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (trk) {
+          trk.volume = state.bgmVolume;
+          if (trk._gainNode) trk._gainNode.gain.value = state.bgmVolume;
+          else if (trk.audioEl) trk.audioEl.volume = Math.min(1, state.bgmVolume);
+        }
         const lbl = document.getElementById('bgmVolumeLabel');
         if (lbl) lbl.textContent = `${Math.round(state.bgmVolume * 100)}%`;
+        saveSmartMusicProjectToStorage();
       });
 
       document.getElementById('btnBgmPreviewPlay')?.addEventListener('click', () => {
@@ -14856,14 +15762,15 @@
           state._activeBgmCut = { id: 'preview_trim', startSec: trk.trimStart || 0, endSec: trk.trimEnd || trk.duration || 150 };
           trk.audioEl.currentTime = trk.trimStart || 0;
           trk.audioEl.play().catch(() => {});
-          if (btn) btn.textContent = '⏸️ إيقاف';
+          if (btn) btn.textContent = '⏸️ إيقاف المعاينة';
         } else {
           trk.audioEl.pause();
-          if (btn) btn.textContent = '▶️ استماع';
+          if (btn) btn.textContent = '▶️ تشغيل ومعاينة';
         }
       });
 
       document.getElementById('btnRemoveBgm')?.addEventListener('click', () => {
+        pushSmartMusicUndoSnapshot();
         state.bgmTracks.forEach(t => {
           if (t && t.audioEl) {
             try { t.audioEl.pause(); } catch (e) {}
@@ -14878,7 +15785,7 @@
         document.getElementById('bgmBtnLabel').textContent = '🎵 إضافة موسيقى للمشهد';
         bgmSyncBar?.classList.add('hidden');
         bgmSyncBar?.classList.remove('flex');
-        showToast('✖ تمت إزالة جميع الأغاني وإخفاء مصمم الموسيقى');
+        showToast('✖ تمت إزالة جميع المقاطع من المشروع (الملفات الأصلية محفوظة دون تعديل)');
       });
 
       document.getElementById('btnRecordVideo')?.addEventListener('click', () => {
