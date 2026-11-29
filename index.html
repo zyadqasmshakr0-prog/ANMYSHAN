@@ -819,6 +819,19 @@
               <span id="bgmVolumeLabel" class="text-[11px] font-black text-white shrink-0">75%</span>
             </div>
           </div>
+
+          <!-- ✂️🎵 نظام تقطيع الموسيقى للمشاهد (مشهد أول، مشهد ثاني، مشهد ثالث...) -->
+          <div class="bg-slate-950 p-3 rounded-xl border border-purple-500/40 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-black text-amber-300">✂️🎵 تقطيع الموسيقى للمشاهد (مشهد أول / مشهد ثاني...):</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btnSplitBgmAtCurrentTime" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-300 text-[11px] font-black">✂️ قطع عند الثانية الحالية للمشهد التالي</button>
+                <button id="btnAddBgmSceneCut" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black">➕ إضافة مشهد موسيقي</button>
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-400">يمكنك تحديد بداية ونهاية الموسيقى لكل مشهد (مشهد أول، مشهد ثاني...) أو كتابة <strong class="text-cyan-300">مشهد أول</strong> و <strong class="text-cyan-300">مشهد ثاني</strong> في الوصف لينتقل التطبيق لمقطعه تلقائياً:</p>
+            <div id="bgmSceneCutsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
         </div>
         <div id="subViewVoiceDialogues">
         <div class="max-w-xl mx-auto p-5 rounded-2xl bg-slate-900 border text-center mb-5 flex flex-col gap-3">
@@ -1914,9 +1927,18 @@
         thicknessMeters = 0.30;
         sizeExplicit = true;
       }
+      // استخراج طول الشعاع ("بطول 50" / "بطول 50 متر" / "طول الشعاع 50" / "طوله 50") ليأخذ الشخص المستهدف معه على طوله بالكامل!
+      let lengthMeters = 0;
+      let lengthExplicit = false;
+      const lenMatch = clause.match(/(?:بطول|طول\s*الشعاع|طول\s*ال[إا]شعاع|طول[هه]?)\s*(\d+(?:\.\d+)?)\s*(متر|أمتار|امتار|م)?/);
+      if (lenMatch) {
+        lengthMeters = Math.max(1.0, Math.min(600.0, parseFloat(lenMatch[1])));
+        lengthExplicit = true;
+      }
+
       // 1 متر سمك = 36 بكسل للقلب الأساسي للشعاع (+ هالة التوهج المحيطة = ~64 بكسل)
       const widthPx = Math.min(210, Math.max(7, Math.round(thicknessMeters * 36)));
-      return { color: bCol, colorExplicit, thicknessMeters, widthPx, sizeExplicit };
+      return { color: bCol, colorExplicit, thicknessMeters, widthPx, sizeExplicit, lengthMeters, lengthExplicit };
     }
 
     function isExplicitNoWeaponText(clause) {
@@ -2109,40 +2131,41 @@
         }
       };
 
+      // استبعاد أعداد اللكمات والركلات والضربات والمرات والجولات والزوايا وإضافة الشخصيات حتى لا تتحول كلمة "أربع لكمات" أو "4 ركلات" إلى شخصية رقم 4!
+      clean = clean
+        .replace(/(?:\d+|واحد[ةه]?|اثنين|إثنين|اثنان|ثنتين|ثلاث[ةه]?|أربع[ةه]?|اربع[ةه]?|خمس[ةه]?|ست[ةه]?|سبع[ةه]?|ثماني[ةه]?|ثمان|تسع[ةه]?|عشر[ةه]?)\s*(?:لكم[ةه]|لكمات|كلم[ةه]|كلمات|ركل[ةه]|ركلات|ضرب[ةه]|ضربات|صفع[ةه]|صفعات|قفز[ةه]|قفزات|شقلب[ةه]|شقلبات|مر[ةه]|مرات|جول[ةه]|جولات|مشهد|مشاهد)/g, ' ')
+        .replace(/(?:وجه|يوجه|توجه|يلكم|يلكمه|تلكم|يركل|يركله|تركل|يضرب|يضربه|تضرب|بعدد|عدد|بزاوي[ةه]|زاوي[ةه]|مثل\s*رقم|ضيف|أضف|اضف|إضاف[ةه]|اضاف[ةه]|مشهد)\s*(?:\d+|واحد[ةه]?|اثنين|إثنين|اثنان|ثلاث[ةه]?|أربع[ةه]?|اربع[ةه]?|خمس[ةه]?|ست[ةه]?|سبع[ةه]?|ثماني[ةه]?|ثمان|تسع[ةه]?|عشر[ةه]?)/g, ' ');
+
       // 1. Explicit patterns: رقم 1, شخصية 1, الشخصية 1, #1
-      const explicitRg = /(?:الشخصي[ةه]|شخصي[ةه]|رقم|#)\s*(\d+)/g;
+      const explicitRg = /(?:الشخصي[ةه]|شخصي[ةه]|رقم|#|المقاتل|اللاعب)\s*(\d+)/g;
       let m;
       while ((m = explicitRg.exec(clean)) !== null) {
         addMatch(parseInt(m[1], 10) - 1, m.index);
       }
 
-      // 2. Arabic number words
+      // 2. Arabic number words ONLY when preceded by الشخصية / شخصية / رقم / المقاتل OR explicit ordinals (الأول، الثاني)
       const wordNums = [
         ['واحد', 'الأول', 'الاول', 'الأولى', 'الاولى'],
         ['اثنين', 'إثنين', 'اثنان', 'الثاني', 'الثانية', 'الثانيه'],
-        ['ثلاثة', 'ثلاثه', 'ثلاث', 'الثالث', 'الثالثة'],
-        ['أربعة', 'اربعة', 'اربعه', 'أربع', 'اربع', 'الرابع'],
-        ['خمسة', 'خمسه', 'خمس', 'الخامس'],
-        ['ستة', 'سته', 'ست', 'السادس'],
-        ['سبعة', 'سبعه', 'السابع'],
-        ['ثمانية', 'ثمانيه', 'الثامن'],
-        ['تسعة', 'تسعه', 'التاسع'],
-        ['عشرة', 'عشره', 'العاشر']
+        ['ثلاثة', 'ثلاثه', 'ثلاث', 'الثالث', 'الثالثة', 'ثالثه', 'ثالثة'],
+        ['أربعة', 'اربعة', 'اربعه', 'أربع', 'اربع', 'الرابع', 'رابعه', 'رابعة'],
+        ['خمسة', 'خمسه', 'خمس', 'الخامس', 'خامسه', 'خامسة'],
+        ['ستة', 'سته', 'ست', 'السادس', 'سادسه', 'سادسة'],
+        ['سبعة', 'سبعه', 'السابع', 'سابعه', 'سابعة'],
+        ['ثمانية', 'ثمانيه', 'الثامن', 'ثامنه', 'ثامنة'],
+        ['تسعة', 'تسعه', 'التاسع', 'تاسعه', 'تاسعة'],
+        ['عشرة', 'عشره', 'العاشر', 'عاشره', 'عاشرة']
       ];
       wordNums.forEach((words, idx) => {
         words.forEach(w => {
-          const rg = new RegExp(`(?:^|[^؀-ۿ])(${w})(?=$|[^؀-ۿ])`);
+          // للشخصيات من 3 فما فوق لا نعتبر الرقم شخصية إلا إذا سبقته كلمة (شخصية / رقم / المقاتل / اللاعب) لمنع أي التباس مع أعداد الضربات!
+          const rg = idx <= 1
+            ? new RegExp(`(?:^|[^؀-ۿ])(?:(?:الشخصي[ةه]|شخصي[ةه]|رقم|المقاتل|اللاعب)\\s+)?(${w})(?=$|[^؀-ۿ])`)
+            : new RegExp(`(?:الشخصي[ةه]|شخصي[ةه]|رقم|المقاتل|اللاعب)\\s+(${w})(?=$|[^؀-ۿ])`);
           const m = rg.exec(clean);
           if (m) addMatch(idx, m.index);
         });
       });
-
-      // 3. Standalone numbers e.g. "1 و 2"
-      const standRg = /(?<!\d)(\d+)(?!\d)/g;
-      while ((m = standRg.exec(clean)) !== null) {
-        const val = parseInt(m[1], 10);
-        if (val >= 1 && val <= 15) addMatch(val - 1, m.index);
-      }
 
       // 4. Character custom names & role aliases (with أ/ا normalization & Arabic prefix support لـ/بـ/و/فـ/كـ!)
       const normAlef = s => (s || '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
@@ -2716,43 +2739,54 @@
         }
       });
 
-      // 3. Detect Requested Character Count, Gang War Teams, Weapons & Hidden-at-Start
-      let targetCount = -1;
-      const countPatterns = [
-        { num: 15, rg: /15\s*(?:شخصي|شخص|أشخاص|اشخاص)|خمس[ةه]\s*عشر/ },
-        { num: 10, rg: /10\s*(?:شخصي|شخص|أشخاص|اشخاص)|عشر[ةه]?\s*(?:شخصي|أشخاص|اشخاص)|خمس[ةه]\s*وخمس[ةه]|5\s*ضد\s*5/ },
-        { num: 8, rg: /8\s*(?:شخصي|أشخاص|اشخاص)|ثمان/ },
-        { num: 6, rg: /6\s*(?:شخصي|أشخاص|اشخاص)|ست[ةه]?\s*(?:شخصي|أشخاص|اشخاص)/ },
-        { num: 5, rg: /5\s*(?:شخصي|أشخاص|اشخاص)|خمس[ةه]?\s*(?:شخصي|أشخاص|اشخاص)/ },
-        { num: 4, rg: /4\s*(?:شخصي|أشخاص|اشخاص)|أربع[ةه]?\s*(?:شخصي|أشخاص|اشخاص)|اربع[ةه]?\s*(?:شخصي|أشخاص|اشخاص)/ },
-        { num: 3, rg: /3\s*(?:شخصي|أشخاص|اشخاص)|ثلاث[ةه]?\s*(?:شخصي|أشخاص|اشخاص)/ },
-        { num: 2, rg: /2\s*(?:شخصي|أشخاص|اشخاص)|شخصيتين|شخصين|مقاتلين\s*اثنين|اثنين\s*فقط/ }
-      ];
-      for (const cp of countPatterns) {
-        if (cp.rg.test(norm0)) { targetCount = cp.num; break; }
+      // 3. Detect Requested Character Count: لا يظهر أكثر من شخصيتين (2) إلا إذا طلب الوصف صراحةً ("ضيف 2 أو 7 شخصيات" / "أضف N شخصيات" / "تظهر شخصية ثالثة")!
+      let targetCount = 2;
+      const wordNumMap = {
+        'واحد': 1, 'واحده': 1, 'واحدة': 1,
+        'اثنين': 2, 'إثنين': 2, 'اثنان': 2, 'ثنتين': 2, 'شخصيتين': 2,
+        'ثلاث': 3, 'ثلاثه': 3, 'ثلاثة': 3,
+        'اربع': 4, 'أربع': 4, 'اربعه': 4, 'أربعة': 4,
+        'خمس': 5, 'خمسه': 5, 'خمسة': 5,
+        'ست': 6, 'سته': 6, 'ستة': 6,
+        'سبع': 7, 'سبعه': 7, 'سبعة': 7,
+        'ثمان': 8, 'ثماني': 8, 'ثمانيه': 8, 'ثمانية': 8,
+        'تسع': 9, 'تسعه': 9, 'تسعة': 9,
+        'عشر': 10, 'عشره': 10, 'عشرة': 10
+      };
+      // فحص أمر "ضيف 2 أو 7 شخصيات" / "أضف N شخصيات" / "اضافة N شخصيات" / "عدد الشخصيات N"
+      const explicitAddCharsMatch = norm0.match(/(?:ضيف|أضف|اضف|إضاف[ةه]|اضاف[ةه]|عدد\s*الشخصيات|الشخصيات\s*عددهم)\s*(\d+|واحد[ةه]?|اثنين|إثنين|اثنان|ثنتين|ثلاث[ةه]?|أربع[ةه]?|اربع[ةه]?|خمس[ةه]?|ست[ةه]?|سبع[ةه]?|ثماني[ةه]?|ثمان|تسع[ةه]?|عشر[ةه]?)(?:\s*(?:شخصي[ةه]|شخصيات|أشخاص|اشخاص|مقاتلين|لاعبين))?/);
+      const explicitCountWithWordMatch = norm0.match(/(?:^|[^؀-ۿ\d])(\d+|ثلاث[ةه]?|أربع[ةه]?|اربع[ةه]?|خمس[ةه]?|ست[ةه]?|سبع[ةه]?|ثماني[ةه]?|تسع[ةه]?|عشر[ةه]?)\s*(?:شخصيات|شخصي[ةه]|أشخاص|اشخاص)(?=$|[^؀-ۿ])/);
+
+      if (explicitAddCharsMatch) {
+        const rawTok = explicitAddCharsMatch[1].trim();
+        const parsedN = wordNumMap[rawTok] || parseInt(rawTok, 10);
+        if (!isNaN(parsedN) && parsedN >= 1 && parsedN <= 15) {
+          targetCount = parsedN;
+        }
+      } else if (explicitCountWithWordMatch) {
+        const rawTok = explicitCountWithWordMatch[1].trim();
+        const parsedN = wordNumMap[rawTok] || parseInt(rawTok, 10);
+        if (!isNaN(parsedN) && parsedN >= 1 && parsedN <= 15) {
+          targetCount = parsedN;
+        }
       }
-      const allFoundSlots = findCharacterSlotsInText(norm0);
-      let maxMentioned = 2;
-      allFoundSlots.forEach(s => { if (s + 1 > maxMentioned) maxMentioned = s + 1; });
 
       const isGangWar = /عصابتين|عصابات|عصبات|عصاب[ةه]|فريقين|خمس[ةه]\s*وخمس[ةه]|5\s*ضد\s*5|وحد\s*الملابس/.test(norm0);
       const hasCarReinforcements = /يخرج\s*منها\s*اثن|ينزل\s*منها\s*اثن|ينزل\s*رقم\s*3|شاص|شااص/.test(norm0);
-      const has2v2Escalation = /اثنين\s*ضد\s*اثنين|اثنان\s*ضد\s*اثنان|2\s*ضد\s*2|أقصى\s*المدين|اقصى\s*المدين|ليركل\s*واحد/.test(norm0);
-      const has2v1Escalation = /اثنين\s*ضد\s*واحد|اثنان\s*ضد\s*واحد|2\s*ضد\s*1|يظهر\s*واحد|يضهر\s*واحد/.test(norm0);
+      const has2v2Escalation = /اثنين\s*ضد\s*اثنين|اثنان\s*ضد\s*اثنان|2\s*ضد\s*2/.test(norm0);
+      const has2v1Escalation = /اثنين\s*ضد\s*واحد|اثنان\s*ضد\s*واحد|2\s*ضد\s*1/.test(norm0);
       const startsWithOneOnly = /يظهر\s*شخصي[ةه]\s*ثاني|يضهر\s*شخصي[ةه]\s*ثاني|تظهر\s*شخصي[ةه]\s*ثاني|تضهر\s*شخصي[ةه]\s*ثاني|يظهر\s*رقم\s*2|يضهر\s*رقم\s*2/.test(norm0);
       const startsWithCafeFriends = /جالسين|يجلس.*في\s*المقهى|اثنين\s*جالسين/.test(norm0);
-      const hasThirdCharDelayed = /(?:يظهر|تظهر|يضهر|تضهر|يدخل|تدخل|ينضم|يأتي|ياتي)\s*(?:شخصي[ةه]\s*)?(?:ثالث[ةه]|الثالث[ةه]|رقم\s*3|3)|ثنتين\s*شخصيات|اثنتين\s*شخصيات|شخصيتين/.test(norm0);
-      const startsWithTwoOnly = /يبدأ\s*ب\s*اثنين|يبدأ\s*باثنين|اثنين\s*فقط|يظهر\s*واحد|يضهر\s*واحد/.test(norm0) || hasThirdCharDelayed || hasCarReinforcements || has2v2Escalation || has2v1Escalation || startsWithCafeFriends;
+      const hasThirdCharDelayed = /(?:يظهر|تظهر|يضهر|تضهر|يدخل|تدخل|ينضم|يأتي|ياتي)\s*(?:شخصي[ةه]\s*)?(?:ثالث[ةه]|الثالث[ةه]|رقم\s*3)/.test(norm0);
+      const startsWithTwoOnly = /يبدأ\s*ب\s*اثنين|يبدأ\s*باثنين|اثنين\s*فقط|ثنتين\s*شخصيات|اثنتين\s*شخصيات|شخصيتين/.test(norm0) || hasThirdCharDelayed || hasCarReinforcements || has2v2Escalation || has2v1Escalation || startsWithCafeFriends;
 
-      if (targetCount === -1) targetCount = maxMentioned;
-      else if (maxMentioned > targetCount) targetCount = maxMentioned;
-
+      if (hasThirdCharDelayed && targetCount < 3) targetCount = 3;
       if (isGangWar && targetCount < 10 && (/10|عشر|خمس/.test(norm0))) targetCount = 10;
       else if ((isGangWar || hasCarReinforcements) && targetCount < 6) targetCount = 6;
       else if (has2v2Escalation && targetCount < 4) targetCount = 4;
       else if (has2v1Escalation && targetCount < 3) targetCount = 3;
 
-      state.activeCharCount = Math.max(2, Math.min(15, targetCount));
+      state.activeCharCount = Math.max(1, Math.min(15, targetCount));
       const countSel = document.getElementById('activeCharCountSelect');
       if (countSel) countSel.value = String(state.activeCharCount);
 
@@ -2763,7 +2797,7 @@
 
       for (let i = 0; i < 15; i++) {
         const c = state.characters[i];
-        c.hiddenAtStart = (startsWithOneOnly && i >= 1) || (startsWithTwoOnly && i >= 2);
+        c.hiddenAtStart = (i >= state.activeCharCount) || (startsWithOneOnly && i >= 1) || (startsWithTwoOnly && i >= 2);
         if (startsWithCafeFriends && i <= 1) c.hiddenAtStart = false;
         c.weaponColor = '';
         c.customAuraColor = '';
@@ -3120,6 +3154,7 @@
       let revealedFighters = startsWithOneOnly ? [0] : [0, 1];
       let lastKnockedChar = 1;
       let currentSplitMode = false;
+      let currentScriptSceneNumber = 1;
 
       rawClauses.forEach(rawClause => {
         let isParallel = false;
@@ -3159,6 +3194,19 @@
           }
           // نزيل رمز » ليتم أيضاً تنفيذ الأحداث الموجودة في جملة الراوي (مثل جلوس أحمد وعلي في المقهى أو انتقال الكاميرا للجبل!) بالتزامن مع صوت الراوي!
           clause = clause.replace(/»/g, ' ').replace(/^(?:يقول\s*الراوي|الراوي\s*:)/, ' ').trim();
+        }
+
+        // فحص علامات انتقال المشاهد ("مشهد أول" / "المشهد الأول" / "مشهد ثاني" / "المشهد الثاني" / "مشهد ثالث" / "مشهد 1" / "مشهد 2") لتبديل قطعة الموسيقى تلقائياً!
+        const sceneMarkerMatch = clause.match(/(?:المشهد|مشهد)\s*(?:رقم\s*)?(الأول|الاول|أول|اول|1|الثاني|ثاني|2|الثالث|ثالث|3|الرابع|رابع|4|الخامس|خامس|5)/);
+        if (sceneMarkerMatch) {
+          const sTok = sceneMarkerMatch[1];
+          if (/الأول|الاول|أول|اول|1/.test(sTok)) currentScriptSceneNumber = 1;
+          else if (/الثاني|ثاني|2/.test(sTok)) currentScriptSceneNumber = 2;
+          else if (/الثالث|ثالث|3/.test(sTok)) currentScriptSceneNumber = 3;
+          else if (/الرابع|رابع|4/.test(sTok)) currentScriptSceneNumber = 4;
+          else if (/الخامس|خامس|5/.test(sTok)) currentScriptSceneNumber = 5;
+          clause = clause.replace(/(?:المشهد|مشهد)\s*(?:رقم\s*)?(?:الأول|الاول|أول|اول|1|الثاني|ثاني|2|الثالث|ثالث|3|الرابع|رابع|4|الخامس|خامس|5)[:\s-]*/g, ' ').trim();
+          if (!clause) return;
         }
 
         const executeClauseParse = () => {
@@ -3229,7 +3277,7 @@
           const isNorthLane = /شمال|الشمال|أعلى|اعلى/.test(clause) && !isLeftP && !isRightP;
           const isSouthLane = /جنوب|الجنوب|أسفل/.test(clause) && !isLeftP && !isRightP;
           const dirS = isLeftP ? -1 : (isRightP ? 1 : (pActor % 2 === 0 ? 1 : -1));
-          const pxDist = Math.min(440, Math.max(70, rawDist * 16));
+          const pxDist = Math.min(3600, Math.max(24, rawDist * 24));
           const targetX = CITY_CENTER_X + dirS * pxDist;
           const faceCenter = dirS > 0 ? -1 : 1;
           const cObj = state.characters[pActor];
@@ -4359,6 +4407,12 @@
         }
         executeClauseParse();
 
+        for (let eIdx = eventsCountBeforeClause; eIdx < events.length; eIdx++) {
+          if (!events[eIdx].sceneNumber) {
+            events[eIdx].sceneNumber = currentScriptSceneNumber;
+          }
+        }
+
         if (clauseNarratorDialogueId >= 0) {
           if (events.length > eventsCountBeforeClause) {
             const firstNewEv = events[eventsCountBeforeClause];
@@ -4537,11 +4591,13 @@
       let beamExplicitDir = 0;
       if (/باتجاه\s*اليمين|ب\s*إتجاه\s*اليمين|نحو\s*اليمين|لليمين|باتجاه\s*الشرق/.test(clause)) beamExplicitDir = 1;
       else if (/باتجاه\s*اليسار|ب\s*إتجاه\s*اليسار|نحو\s*اليسار|لليسار|باتجاه\s*الغرب/.test(clause)) beamExplicitDir = -1;
-      const beamHasPushWord = /يدفع|يدفعه|يدفعها|تدفعه|تدفعها|تدفع|يطيح|يرمي|يرميه|يقذف|يقذفه/.test(clause);
-      const beamHasFlyKnock = beamHasPushWord || /يطير|يطيير|تطير|طار|طارت|لمساف[ةه]|مساف[ةه]|نصف\s*دائر|نص\s*دائر|بخط\s*مستقيم|بارتفاع|مزيج/.test(clause);
-      const beamKnockbackMeters = beamHasFlyKnock ? extractDistanceMeters(clause, Math.max(12, beamThicknessMeters * 12)) : Math.max(5, beamThicknessMeters * 6);
+      const beamLengthMeters = beamCfg.lengthMeters || 0;
+      const beamLengthExplicit = Boolean(beamCfg.lengthExplicit && beamLengthMeters > 0);
+      const beamHasPushWord = beamLengthExplicit || /يدفع|يدفعه|يدفعها|تدفعه|تدفعها|تدفع|يطيح|يرمي|يرميه|يقذف|يقذفه|يأخذ|ياخذ/.test(clause);
+      const beamHasFlyKnock = beamLengthExplicit || beamHasPushWord || /يطير|يطيير|تطير|طار|طارت|لمساف[ةه]|مساف[ةه]|نصف\s*دائر|نص\s*دائر|بخط\s*مستقيم|بارتفاع|مزيج/.test(clause);
+      const beamKnockbackMeters = beamLengthExplicit ? beamLengthMeters : (beamHasFlyKnock ? extractDistanceMeters(clause, Math.max(12, beamThicknessMeters * 12)) : Math.max(5, beamThicknessMeters * 6));
       const beamKbCfg = extractKnockbackTrajectoryConfig(clause);
-      const beamTrajectoryType = (beamHasPushWord && !/نصف\s*دائر|نص\s*دائر|مزيج/.test(clause)) ? 'straight' : beamKbCfg.trajectoryType;
+      const beamTrajectoryType = ((beamLengthExplicit || beamHasPushWord) && !/نصف\s*دائر|نص\s*دائر|مزيج/.test(clause)) ? 'straight' : beamKbCfg.trajectoryType;
       const beamHeightMeters = extractHeightAboveGroundMeters(clause, beamHasPushWord ? 1.2 : 2.0);
       const isFakeDeath = /يموت\s*خدع[ةه]|تموت\s*خدع[ةه]|مات\s*خدع[ةه]|موت\s*خدع[ةه]|خدع[ةه]\s*موت|يتظاهر\s*بالموت|تتظاهر\s*بالموت/.test(clause);
       const victimDies = !isFakeDeath && /يموت|تموت|مات|ماتت|ميت|يقتله|تقتله|قتله|قتلها|قضى\s*عليه|يفقد\s*الوعي|لا\s*ينهض/.test(clause);
@@ -4598,7 +4654,7 @@
         aura, auraColor, auraColorExplicit, auraShape,
         auraScale, auraDiameterMeters, auraSizeExplicit,
         fire, beam, beamColor, beamColorExplicit, beamThicknessMeters, beamWidthPx, beamSizeExplicit,
-        beamExplicitDir, beamHasPushWord, beamHasFlyKnock, beamKnockbackMeters, beamTrajectoryType, beamHeightMeters, victimDies, isFakeDeath,
+        beamExplicitDir, beamLengthMeters, beamLengthExplicit, beamHasPushWord, beamHasFlyKnock, beamKnockbackMeters, beamTrajectoryType, beamHeightMeters, victimDies, isFakeDeath,
         lightning, rainEffect, snowEffect, groundSplit, quakeEffect, windEffect, rocksFloat, skyDarken, worldImpact,
         teleport, shield, run, brawl,
         isSuperpowerOnly, label
@@ -4792,10 +4848,15 @@
       state.isPlaying = true;
       updatePlayButtonsUI();
 
+      state._lastAppliedBgmCutId = null;
+      state._activeBgmCut = null;
       if (state.bgmLoaded && state.bgmAudio) {
         try {
           state.bgmAudio.pause();
-          state.bgmAudio.currentTime = Math.min(state.bgmStartOffset || 0, Math.max(0, (state.bgmAudio.duration || 0) - 0.1));
+          const firstCutStart = (Array.isArray(state.bgmSceneCuts) && state.bgmSceneCuts.length > 0)
+            ? (state.bgmSceneCuts[0].startSec || 0)
+            : (state.bgmStartOffset || 0);
+          state.bgmAudio.currentTime = Math.min(firstCutStart, Math.max(0, (state.bgmAudio.duration || 0) - 0.1));
           state.bgmAudio.volume = state.bgmVolume;
           state.bgmAudio.play().catch(() => {});
         } catch (err) {}
@@ -5396,9 +5457,10 @@
           }
           // تحديث الشعاع المستمر ليظل موصولاً من يدي المهاجم إلى صدر الهدف
           const activeBeam = state.energyBeams.find(eb => eb.fromSlot === c.slot);
-          if (activeBeam && progress < 0.78) {
-            activeBeam.alpha = Math.min(1.0, (1 - progress) * 2.2);
+          if (activeBeam && progress < (pw.beamLengthExplicit ? 0.96 : 0.82)) {
+            activeBeam.alpha = pw.beamLengthExplicit ? Math.min(1.0, (1 - progress) * 4.5) : Math.min(1.0, (1 - progress) * 2.2);
             activeBeam.dir = dirToTarget;
+            activeBeam.life = Math.max(activeBeam.life || 0.5, 0.35);
           }
 
           if (!c.isDead && !c.isFakeDeath && !c.kdState) {
@@ -5463,10 +5525,19 @@
                 tChar.beamActive = false;
               }
               const pushDir = (pw.beamExplicitDir && pw.beamExplicitDir !== 0) ? pw.beamExplicitDir : dirToTarget;
-              const meters = pw.beamKnockbackMeters || 6.0;
+              const meters = (pw.beamLengthExplicit && pw.beamLengthMeters > 0) ? pw.beamLengthMeters : (pw.beamKnockbackMeters || 6.0);
               const origX = tChar.x;
               const pxPerM = meters > 25 ? 24 : PIXELS_PER_METER;
-              const destX = origX + pushDir * meters * pxPerM;
+              // إذا حدد طول الشعاع (مثلاً بطول 50) فإن الشعاع يمتد من يدي المهاجم بطول 50 متر ويأخذ الشخص المستهدف معه على طوله بالكامل!
+              const beamOriginHandX = c.x + pushDir * 33 * (c.scale || 1);
+              const destX = pw.beamLengthExplicit
+                ? (beamOriginHandX + pushDir * meters * pxPerM)
+                : (origX + pushDir * meters * pxPerM);
+              if (activeBeam) {
+                activeBeam.lengthMeters = pw.beamLengthExplicit ? meters : 0;
+                activeBeam.maxLengthPx = Math.abs(destX - beamOriginHandX);
+                activeBeam.carryTargetAlongLength = Boolean(pw.beamLengthExplicit);
+              }
               const trajType = pw.beamTrajectoryType || 'straight';
               const heightM = pw.beamHeightMeters || 1.5;
               const elevPx = Math.min(240, Math.max(28, heightM * 24));
@@ -5681,6 +5752,13 @@
         }
       }
 
+      if (state._dialogueTempSplitActive && ev.type !== 'dialogue') {
+        state._dialogueTempSplitActive = false;
+        if (state.splitScreenForceMode === 'auto') {
+          state.splitScreenActive = false;
+          state.splitFocusVehicleId = null;
+        }
+      }
       state.activeSpeakerSlot = -1;
       state.activeSubtitle = null;
       const keepBeamsForClash = (ev.type === 'beam_clash_scale_2d');
@@ -5721,6 +5799,36 @@
         const nObj = state.dialogueList[ev.narratorDialogueId];
         if (nObj.audioDuration && nObj.audioDuration + 0.8 > ev.duration) {
           ev.duration = nObj.audioDuration + 0.8;
+        }
+      }
+
+      // ✂️🎵 تبديل مقطوعة الموسيقى المقطعة تلقائياً عند الانتقال بين المشاهد (مشهد أول، مشهد ثاني...)!
+      if (state.bgmLoaded && state.bgmAudio && Array.isArray(state.bgmSceneCuts) && state.bgmSceneCuts.length > 0) {
+        let matchedCut = null;
+        const hasExplicitSceneMarkers = state.timeline.some(tEv => (tEv.sceneNumber || 1) > 1);
+        if (hasExplicitSceneMarkers && ev.sceneNumber) {
+          matchedCut = state.bgmSceneCuts.find(sc => sc.sceneNum === ev.sceneNumber) || null;
+        }
+        if (!matchedCut) {
+          for (let scIdx = 0; scIdx < state.bgmSceneCuts.length; scIdx++) {
+            const sc = state.bgmSceneCuts[scIdx];
+            if ((sc.triggerEventIndex ?? 0) <= idx) {
+              matchedCut = sc;
+            }
+          }
+        }
+        if (matchedCut) {
+          state._activeBgmCut = matchedCut;
+          if (state._lastAppliedBgmCutId !== matchedCut.id || idx === 0) {
+            state._lastAppliedBgmCutId = matchedCut.id;
+            try {
+              const targetStart = Math.max(0, Math.min((state.bgmAudio.duration || 9999) - 0.1, matchedCut.startSec || 0));
+              state.bgmAudio.currentTime = targetStart;
+              if (state.isPlaying && state.bgmAudio.paused) {
+                state.bgmAudio.play().catch(() => {});
+              }
+            } catch (err) {}
+          }
         }
       }
 
@@ -6171,21 +6279,41 @@
 
         const sp = state.characters[ev.actorSlot];
         if (sp) {
-          if (state.hasCafeScene) {
+          if (state.hasCafeScene && sp._sittingInCafe) {
             if (ev.actorSlot === 0) { sp.x = CITY_CENTER_X - 56; sp.y = getGroundYAt(sp.x); sp.facing = 1; }
             else if (ev.actorSlot === 1) { sp.x = CITY_CENTER_X + 56; sp.y = getGroundYAt(sp.x); sp.facing = -1; }
             else { sp.x = CITY_CENTER_X + 130; sp.y = getGroundYAt(sp.x); sp.facing = -1; }
           } else {
-            const fightCx = getActiveFightCenterX();
-            if (!sp.visible || Math.abs(sp.x - fightCx) > 380) {
-              sp.x = fightCx + (ev.actorSlot === 0 ? -75 : 115);
-              sp.y = getGroundYAt(sp.x);
-              sp.facing = ev.actorSlot === 0 ? 1 : -1;
-            }
-            // جعل المتكلم ينظر باتجاه أقرب شخصية مرئية أمامه أثناء الكلام
-            const listener = state.characters.find(ch => ch.visible && ch.slot !== ev.actorSlot);
-            if (listener && Math.abs(listener.x - sp.x) > 4) {
-              sp.facing = listener.x >= sp.x ? 1 : -1;
+            // لا نقرب المسافة بين الشخصيات أبداً عند بدء الكلام! كل شخصية تبقى في مكانها ومسافتها الفعلية تماماً.
+            // وإذا كانت المسافة بينهما أكبر من 50 متر، تنقسم الشاشة أثناء الكلام فقط وتعود كاميرا واحدة فور انتهاء مشهد الكلام!
+            const listener = state.characters.find(ch => ch.visible && !ch.inVehicle && ch.slot !== ev.actorSlot);
+            if (listener) {
+              const dirToL = listener.x >= sp.x ? 1 : -1;
+              if (Math.abs(listener.x - sp.x) > 4) {
+                sp.facing = dirToL;
+                if (!listener.isDead && !listener.isFakeDeath) {
+                  listener.facing = -dirToL;
+                }
+              }
+              const currentGapPx = Math.abs(listener.x - sp.x);
+              const currentGapMeters = currentGapPx / 24;
+              if (currentGapMeters > 50 && state.splitScreenForceMode !== 'off') {
+                state.splitScreenActive = true;
+                state._dialogueTempSplitActive = true;
+                const rightSlot = (sp.x >= listener.x) ? sp.slot : listener.slot;
+                const leftSlot = (sp.x >= listener.x) ? listener.slot : sp.slot;
+                state.splitGroup1 = [rightSlot];
+                state.splitGroup2 = [leftSlot];
+                state.splitFocusVehicleId = null;
+                state.splitRightTitle = `🎥 ${state.characters[rightSlot]?.name || '#' + (rightSlot + 1)}`;
+                state.splitLeftTitle = `🎥 ${state.characters[leftSlot]?.name || '#' + (leftSlot + 1)}`;
+              } else if (state._dialogueTempSplitActive) {
+                state._dialogueTempSplitActive = false;
+                if (state.splitScreenForceMode === 'auto') {
+                  state.splitScreenActive = false;
+                  state.splitFocusVehicleId = null;
+                }
+              }
             }
           }
           sp.visible = true;
@@ -6265,7 +6393,7 @@
                 c.x = vX + (idxA % 2 === 0 ? -125 : 125);
                 c.y = getGroundYAt(c.x);
               }
-            } else if (wasHidden || Math.abs(c.x - fightCx) > 360) {
+            } else if (wasHidden) {
               c.x = fightCx + (idxA % 2 === 0 ? -90 - idxA * 25 : 90 + idxA * 25);
               c.y = getGroundYAt(c.x);
             }
@@ -6814,8 +6942,16 @@
         state.sceneTotalElapsed = (state.sceneTotalElapsed || 0) + dt;
         const progress = Math.min(1.0, state.eventElapsed / Math.max(0.1, ev.duration));
         if (state.bgmLoaded && state.bgmAudio) {
-          const curT = state.bgmAudio.currentTime || 0;
+          let curT = state.bgmAudio.currentTime || 0;
           const durT = state.bgmAudio.duration || 0;
+          if (state._activeBgmCut && state._activeBgmCut.endSec > (state._activeBgmCut.startSec || 0) + 0.3) {
+            if (curT >= state._activeBgmCut.endSec) {
+              try {
+                state.bgmAudio.currentTime = state._activeBgmCut.startSec || 0;
+                curT = state.bgmAudio.currentTime;
+              } catch (e) {}
+            }
+          }
           const liveSlider = document.getElementById('bgmLiveProgressSlider');
           if (liveSlider && durT > 0 && document.activeElement !== liveSlider) {
             liveSlider.max = String(durT.toFixed(1));
@@ -8233,6 +8369,13 @@
             if (state.isRecordingVideo && (state._exportTailElapsed || 0) < 0.85) {
               state._exportTailElapsed = (state._exportTailElapsed || 0) + rawDt;
             } else {
+              if (state._dialogueTempSplitActive) {
+                state._dialogueTempSplitActive = false;
+                if (state.splitScreenForceMode === 'auto') {
+                  state.splitScreenActive = false;
+                  state.splitFocusVehicleId = null;
+                }
+              }
               state._exportTailElapsed = 0;
               state.isPlaying = false;
               updatePlayButtonsUI();
@@ -8541,7 +8684,7 @@
       });
       if (cnt === 0) return { x: fallbackX, y: GROUND_Y - 125, zoom: 1.0 };
       const span = Math.max(180, maxX - minX + 260);
-      let zoom = Math.max(0.55, Math.min(1.08, 720 / span));
+      let zoom = Math.max(0.42, Math.min(1.08, 920 / span));
       if (hasRocket) zoom = 0.68; // زاوية التصوير من بعيد قليل لكي يظهر مثل الشرارة مع ذيل الهالة!
       return {
         x: (minX + maxX) * 0.5,
@@ -9968,14 +10111,14 @@
       }
 
       if (char.pose === 'sit') {
-        const talkWave = isThisCharSpeaking ? (Math.sin(t * 2.6) * 7) : 0;
         hipX = -dir * 4; hipY = -26;
         shoulderX = -dir * 2; shoulderY = -66;
         headX = 0; headY = -84;
         footFrontX = dir * 18; footFrontY = 0; footFrontAngle = 0;
         footBackX = dir * 11; footBackY = 0; footBackAngle = 0;
-        handFrontX = isThisCharSpeaking ? dir * (24 + Math.cos(t * 2.6) * 5) : dir * 20;
-        handFrontY = -44 + talkWave;
+        // إيقاف حركة اليد أثناء الكلام تماماً!
+        handFrontX = dir * 20;
+        handFrontY = -44;
         handBackX = dir * 14; handBackY = -42;
       } else if (char.pose === 'idle' || char.pose === 'talk') {
         const breathe = Math.sin(t * 0.6) * 1.4;
@@ -9984,19 +10127,11 @@
         headY = -101 + breathe;
         footFrontX = dir * 12; footFrontY = 0;
         footBackX = -dir * 11; footBackY = 0;
-        if (isThisCharSpeaking) {
-          // المتكلم فقط يحرك ذراعه أثناء الكلام!
-          handFrontX = dir * (27 + Math.sin(t * 2.6) * 8);
-          handFrontY = -78 + Math.cos(t * 2.6) * 7;
-          handBackX = -dir * 8;
-          handBackY = -62;
-        } else {
-          // غير المتكلم تبقى ذراعاه ثابتتين تماماً بدون تحريك!
-          handFrontX = dir * 20;
-          handFrontY = -66;
-          handBackX = -dir * 8;
-          handBackY = -62;
-        }
+        // أثناء الكلام تتوقف حركة اليد تماماً (الفم فقط يفتح ويقفل)!
+        handFrontX = dir * 20;
+        handFrontY = -66;
+        handBackX = -dir * 8;
+        handBackY = -62;
       } else if (char.pose === 'run') {
         const walkCycle = t * 1.85;
         const s1 = Math.sin(walkCycle);
@@ -11637,7 +11772,8 @@
           const bDir = cTo ? (cTo.x >= cFrom.x ? 1 : -1) : (eb.dir || cFrom.facing || 1);
           const sx = cFrom.x + bDir * 33 * (cFrom.scale || 1);
           const sy = cFrom.y - 70 * (cFrom.scale || 1);
-          const ex = activeClashPoint ? activeClashPoint.x : (cTo ? cTo.x : (sx + bDir * 720));
+          const defaultLenPx = eb.maxLengthPx || 720;
+          const ex = activeClashPoint ? activeClashPoint.x : (cTo ? cTo.x : (sx + bDir * defaultLenPx));
           const ey = activeClashPoint ? activeClashPoint.y : (cTo ? (cTo.y - 62 * (cTo.scale || 1)) : sy);
           ctx.lineCap = 'round';
 
@@ -14142,9 +14278,158 @@
           }
           document.getElementById('bgmOffsetValueLabel').textContent = `تبدأ الموسيقى من: 00:00 (طول المقطع ${formatBgmTime(dur)})`;
           document.getElementById('bgmTimeStatusBadge').textContent = `00:00 / ${formatBgmTime(dur)}`;
+          initDefaultBgmSceneCuts(dur);
           restartScenePlayback();
-          showToast('🎵 تمت إضافة الموسيقى وظهور شريط وزن الموسيقى مع المشهد!');
+          showToast('🎵 تمت إضافة الموسيقى وتفعيل أداة تقطيع الموسيقى للمشاهد (مشهد أول / مشهد ثاني)!');
         });
+      });
+
+      const arabicSceneOrdinalNames = ['المشهد الأول', 'المشهد الثاني', 'المشهد الثالث', 'المشهد الرابع', 'المشهد الخامس', 'المشهد السادس', 'المشهد السابع', 'المشهد الثامن'];
+      state.bgmSceneCuts = state.bgmSceneCuts || [];
+
+      function initDefaultBgmSceneCuts(totalDur) {
+        const dur = Math.max(4, Number(totalDur) || 30);
+        const half = Number((dur * 0.5).toFixed(1));
+        const midEvIdx = Math.max(1, Math.floor((state.timeline.length || 2) * 0.5));
+        state.bgmSceneCuts = [
+          { id: 'cut_1', sceneNum: 1, name: 'مشهد أول', startSec: 0, endSec: half, triggerEventIndex: 0 },
+          { id: 'cut_2', sceneNum: 2, name: 'مشهد ثاني', startSec: half, endSec: Number(dur.toFixed(1)), triggerEventIndex: midEvIdx }
+        ];
+        renderBgmSceneCutsUI();
+      }
+
+      function renderBgmSceneCutsUI() {
+        const container = document.getElementById('bgmSceneCutsList');
+        if (!container) return;
+        container.innerHTML = '';
+        const dur = (state.bgmAudio && state.bgmAudio.duration) ? Number(state.bgmAudio.duration.toFixed(1)) : 120;
+        const timelineLen = Math.max(1, (state.timeline && state.timeline.length) || 1);
+
+        (state.bgmSceneCuts || []).forEach((cut, idx) => {
+          cut.sceneNum = idx + 1;
+          cut.name = arabicSceneOrdinalNames[idx] || `المشهد ${idx + 1}`;
+          const card = document.createElement('div');
+          card.className = 'p-2.5 rounded-xl bg-slate-900 border border-slate-700 flex flex-col gap-2';
+
+          let shotOptionsHtml = '';
+          for (let s = 0; s < timelineLen; s++) {
+            const evTitle = (state.timeline[s] && state.timeline[s].title) ? state.timeline[s].title.slice(0, 26) : `اللقطة ${s + 1}`;
+            const selAttr = (cut.triggerEventIndex === s) ? 'selected' : '';
+            shotOptionsHtml += `<option value="${s}" ${selAttr}>اللقطة ${s + 1}: ${evTitle}</option>`;
+          }
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-1">
+              <span class="px-2 py-0.5 rounded-lg bg-purple-600/30 border border-purple-400/40 text-purple-200 text-[11px] font-black">🎬 ${cut.name}</span>
+              <div class="flex items-center gap-1">
+                <button type="button" class="btn-play-cut touch-btn px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-black">▶️ استماع</button>
+                ${state.bgmSceneCuts.length > 1 ? '<button type="button" class="btn-del-cut touch-btn px-2 py-0.5 rounded bg-rose-600/30 text-rose-300 text-[10px] font-black">🗑️</button>' : ''}
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+              <div class="bg-slate-950 p-1.5 rounded-lg border border-slate-800 flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400 font-bold">من (ثانية):</span>
+                  <button type="button" class="btn-set-start-now text-cyan-300 font-black">📍 من الحالي</button>
+                </div>
+                <input type="number" step="0.1" min="0" max="${dur}" value="${cut.startSec}" class="inp-cut-start w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-xs font-black text-emerald-300">
+              </div>
+              <div class="bg-slate-950 p-1.5 rounded-lg border border-slate-800 flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400 font-bold">إلى (ثانية):</span>
+                  <button type="button" class="btn-set-end-now text-amber-300 font-black">✂️ إلى الحالي</button>
+                </div>
+                <input type="number" step="0.1" min="0" max="${dur}" value="${cut.endSec}" class="inp-cut-end w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-xs font-black text-amber-300">
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10px]">
+              <span class="text-slate-400 font-bold shrink-0">يبدأ مع:</span>
+              <select class="sel-cut-trigger w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] font-bold text-cyan-300">
+                ${shotOptionsHtml}
+              </select>
+            </div>
+          `;
+
+          card.querySelector('.inp-cut-start')?.addEventListener('change', e => {
+            cut.startSec = Math.max(0, parseFloat(e.target.value) || 0);
+            if (idx === 0) state.bgmStartOffset = cut.startSec;
+          });
+          card.querySelector('.inp-cut-end')?.addEventListener('change', e => {
+            cut.endSec = Math.max(cut.startSec + 0.5, parseFloat(e.target.value) || dur);
+          });
+          card.querySelector('.sel-cut-trigger')?.addEventListener('change', e => {
+            cut.triggerEventIndex = parseInt(e.target.value || '0', 10);
+          });
+          card.querySelector('.btn-set-start-now')?.addEventListener('click', () => {
+            if (!state.bgmAudio) return;
+            cut.startSec = Number((state.bgmAudio.currentTime || 0).toFixed(1));
+            renderBgmSceneCutsUI();
+            showToast(`📍 تم ضبط بداية ${cut.name} عند ${formatBgmTime(cut.startSec)}`);
+          });
+          card.querySelector('.btn-set-end-now')?.addEventListener('click', () => {
+            if (!state.bgmAudio) return;
+            cut.endSec = Math.max(cut.startSec + 0.5, Number((state.bgmAudio.currentTime || 0).toFixed(1)));
+            renderBgmSceneCutsUI();
+            showToast(`✂️ تم ضبط نهاية ${cut.name} عند ${formatBgmTime(cut.endSec)}`);
+          });
+          card.querySelector('.btn-play-cut')?.addEventListener('click', () => {
+            if (!state.bgmAudio) return;
+            state._activeBgmCut = cut;
+            state.bgmAudio.currentTime = cut.startSec || 0;
+            state.bgmAudio.play().catch(() => {});
+            showToast(`▶️ تشغيل موسيقى ${cut.name} (${formatBgmTime(cut.startSec)} - ${formatBgmTime(cut.endSec)})`);
+          });
+          card.querySelector('.btn-del-cut')?.addEventListener('click', () => {
+            state.bgmSceneCuts.splice(idx, 1);
+            renderBgmSceneCutsUI();
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      document.getElementById('btnAddBgmSceneCut')?.addEventListener('click', () => {
+        const dur = (state.bgmAudio && state.bgmAudio.duration) ? Number(state.bgmAudio.duration.toFixed(1)) : 60;
+        const lastCut = state.bgmSceneCuts[state.bgmSceneCuts.length - 1];
+        const nextStart = lastCut ? Math.min(dur - 1, lastCut.endSec) : 0;
+        const nextEnd = Math.max(nextStart + 5, dur);
+        const nextIdx = state.bgmSceneCuts.length + 1;
+        const nextTrig = Math.min(Math.max(0, (state.timeline.length || 1) - 1), state.bgmSceneCuts.length);
+        state.bgmSceneCuts.push({
+          id: 'cut_' + Date.now() + '_' + nextIdx,
+          sceneNum: nextIdx,
+          name: arabicSceneOrdinalNames[nextIdx - 1] || `المشهد ${nextIdx}`,
+          startSec: Number(nextStart.toFixed(1)),
+          endSec: Number(nextEnd.toFixed(1)),
+          triggerEventIndex: nextTrig
+        });
+        renderBgmSceneCutsUI();
+        showToast(`➕ تمت إضافة قطعة موسيقى لـ (${arabicSceneOrdinalNames[nextIdx - 1] || 'المشهد ' + nextIdx})`);
+      });
+
+      document.getElementById('btnSplitBgmAtCurrentTime')?.addEventListener('click', () => {
+        if (!state.bgmAudio) return;
+        const curT = Number((state.bgmAudio.currentTime || 0).toFixed(1));
+        const dur = Number((state.bgmAudio.duration || 60).toFixed(1));
+        if (state.bgmSceneCuts.length === 0) {
+          initDefaultBgmSceneCuts(dur);
+        }
+        const lastCut = state.bgmSceneCuts[state.bgmSceneCuts.length - 1];
+        if (lastCut && curT > lastCut.startSec + 0.5) {
+          lastCut.endSec = curT;
+        }
+        const nextIdx = state.bgmSceneCuts.length + 1;
+        const nextTrig = Math.min(Math.max(0, (state.timeline.length || 1) - 1), state.bgmSceneCuts.length);
+        state.bgmSceneCuts.push({
+          id: 'cut_' + Date.now() + '_' + nextIdx,
+          sceneNum: nextIdx,
+          name: arabicSceneOrdinalNames[nextIdx - 1] || `المشهد ${nextIdx}`,
+          startSec: curT,
+          endSec: dur,
+          triggerEventIndex: nextTrig
+        });
+        renderBgmSceneCutsUI();
+        showToast(`✂️ تم قطع الموسيقى عند ${formatBgmTime(curT)} وإنشاء (${arabicSceneOrdinalNames[nextIdx - 1] || 'المشهد ' + nextIdx})!`);
       });
 
       bgmOffsetSlider?.addEventListener('input', e => {
