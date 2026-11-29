@@ -786,51 +786,122 @@
           </div>
         </div>
 
-        <!-- شريط وزن ومزامنة الموسيقى مع المشهد داخل تبويب الصوت (يظهر عند إضافة موسيقى) -->
-        <div id="bgmSyncBar" class="hidden rounded-xl bg-slate-900 border p-3.5 mb-4 flex-col gap-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-lg bg-purple-500/25 text-purple-300 text-[11px] font-black">🎵 موسيقى المشهد</span>
-              <span id="bgmFileNameLabel" class="text-xs font-extrabold text-white truncate">ملف موسيقى</span>
+        <!-- ==================== مصمم قص الموسيقى البدائي (شريط الفيلم + شريط الموسيقى + علامة صح ✓) + الجدول الذكي للمشاهد (حتى 3 أغاني) ==================== -->
+        <div id="bgmSyncBar" class="hidden rounded-2xl bg-slate-900 border-2 border-purple-500/40 p-4 mb-4 flex-col gap-3">
+          <!-- شريط الأغاني المضافة (حد أقصى 3 أغاني: موسيقى 1، موسيقى 2، موسيقى 3) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg bg-purple-500/25 text-purple-300 text-xs font-black">🎵 الأغاني المضافة (<span id="bgmTracksCountBadge">1</span>/3):</span>
+              <div id="bgmTracksPillsContainer" class="flex flex-wrap items-center gap-1.5"></div>
+              <button id="btnAddAnotherBgmTrack" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-emerald-600/30 border border-emerald-400/50 text-emerald-300 text-[11px] font-black">➕ إضافة أغنية أخرى (حتى 3)</button>
             </div>
             <div class="flex items-center gap-1.5">
-              <span id="bgmTimeStatusBadge" class="px-2 py-0.5 rounded-lg bg-slate-950 border text-[11px] font-bold text-cyan-300">00:00 / 00:00</span>
+              <span id="bgmFileNameLabel" class="hidden"></span>
+              <span id="bgmTimeStatusBadge" class="px-2 py-0.5 rounded-lg bg-slate-950 border text-[11px] font-bold text-cyan-300">00:00:00 / 00:00:00</span>
+              <div class="flex items-center gap-1 bg-slate-950 px-2 py-0.5 rounded-lg border">
+                <span class="text-[10px] font-bold text-purple-300">🔊</span>
+                <input id="bgmVolumeSlider" type="range" min="0" max="1" step="0.02" value="0.75" class="w-16">
+                <span id="bgmVolumeLabel" class="text-[10px] font-black text-white">75%</span>
+              </div>
               <button id="btnBgmPreviewPlay" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-emerald-600/25 text-emerald-300 text-[11px] font-black">▶️ استماع</button>
-              <button id="btnRemoveBgm" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-rose-600/25 text-rose-300 text-[11px] font-black" title="إزالة الموسيقى وإخفاء الشريط">✖ إزالة</button>
+              <button id="btnRemoveBgm" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-rose-600/25 text-rose-300 text-[11px] font-black">✖ إزالة الكل</button>
             </div>
           </div>
 
-          <div class="flex flex-col gap-1 bg-slate-950 p-2 rounded-xl border">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="font-extrabold text-amber-300">🎚️ شريط وزن الموسيقى مع المشهد (اختر المقطع الذي يبدأ مع المشهد):</span>
-              <span id="bgmOffsetValueLabel" class="font-black text-emerald-300">تبدأ الموسيقى من: 00:00</span>
-            </div>
-            <input id="bgmOffsetSlider" type="range" min="0" max="100" step="0.1" value="0" class="w-full">
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div class="flex items-center gap-2 bg-slate-950 px-2.5 py-1.5 rounded-xl border">
-              <span class="text-[11px] font-bold text-cyan-300 shrink-0">⏱️ موضع الموسيقى الآن:</span>
-              <input id="bgmLiveProgressSlider" type="range" min="0" max="100" step="0.1" value="0" class="w-full">
-            </div>
-            <div class="flex items-center gap-2 bg-slate-950 px-2.5 py-1.5 rounded-xl border">
-              <span class="text-[11px] font-bold text-purple-300 shrink-0">🔊 صوت الموسيقى:</span>
-              <input id="bgmVolumeSlider" type="range" min="0" max="1" step="0.02" value="0.75" class="w-full">
-              <span id="bgmVolumeLabel" class="text-[11px] font-black text-white shrink-0">75%</span>
-            </div>
-          </div>
-
-          <!-- ✂️🎵 نظام تقطيع الموسيقى للمشاهد (مشهد أول، مشهد ثاني، مشهد ثالث...) -->
-          <div class="bg-slate-950 p-3 rounded-xl border border-purple-500/40 flex flex-col gap-2.5">
+          <!-- المرحلة 1: المصمم البدائي (شريط الفيلم وتحته شريط الموسيقى لقص الزيادة من أوله ومن آخره + زر علامة صح ✓) -->
+          <div id="bgmPrimitiveTrimDesigner" class="bg-slate-950 p-3.5 rounded-xl border border-amber-500/40 flex flex-col gap-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-black text-amber-300">✂️🎵 تقطيع الموسيقى للمشاهد (مشهد أول / مشهد ثاني...):</span>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button id="btnSplitBgmAtCurrentTime" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-300 text-[11px] font-black">✂️ قطع عند الثانية الحالية للمشهد التالي</button>
-                <button id="btnAddBgmSceneCut" type="button" class="touch-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black">➕ إضافة مشهد موسيقي</button>
+              <span class="text-xs sm:text-sm font-black text-amber-300">✂️🎬 المصمم البدائي لقص الموسيقى الزائدة على مقاس المشهد:</span>
+              <span id="bgmTrimComparisonHint" class="text-[11px] font-bold text-cyan-300">قارن شريط الفيلم مع شريط الموسيقى بالأسفل</span>
+            </div>
+
+            <!-- الشريط الأول: شريط الفيلم / المشهد -->
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-black text-cyan-300">🎬 شريط الفيلم (المشهد الكامل):</span>
+                <span id="bgmFilmBarDurationLabel" class="font-black text-white">120 ثانية (00:02:00)</span>
+              </div>
+              <div class="w-full h-7 rounded-xl bg-slate-900 border border-slate-800 overflow-hidden relative p-0.5">
+                <div id="bgmVisualFilmStripBar" class="h-full rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 flex items-center justify-center text-[10px] font-black text-white transition-all" style="width: 80%;">
+                  🎬 شريط الفيلم
+                </div>
               </div>
             </div>
-            <p class="text-[10px] text-slate-400">يمكنك تحديد بداية ونهاية الموسيقى لكل مشهد (مشهد أول، مشهد ثاني...) أو كتابة <strong class="text-cyan-300">مشهد أول</strong> و <strong class="text-cyan-300">مشهد ثاني</strong> في الوصف لينتقل التطبيق لمقطعه تلقائياً:</p>
-            <div id="bgmSceneCutsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+
+            <!-- الشريط الثاني (تحته مباشرة): شريط الموسيقى مع زيادة الطول والقص من أوله ومن آخره -->
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-black text-purple-300">🎵 شريط الموسيقى (<span id="bgmActiveTrackTrimTitle">موسيقى 1</span>):</span>
+                <span id="bgmMusicBarDurationLabel" class="font-black text-emerald-300">150 ثانية (00:02:30)</span>
+              </div>
+              <div class="w-full h-8 rounded-xl bg-slate-900 border border-slate-800 overflow-hidden relative p-0.5">
+                <div id="bgmVisualMusicFullBar" class="h-full rounded-lg bg-rose-950/70 border border-rose-500/40 relative overflow-hidden" style="width: 100%;">
+                  <div id="bgmVisualMusicKeptBar" class="h-full bg-gradient-to-r from-purple-600 via-fuchsia-600 to-emerald-500 flex items-center justify-center text-[10px] font-black text-white absolute top-0 bottom-0" style="right: 0%; width: 80%;">
+                    🎵 الجزء المختار من الموسيقى
+                  </div>
+                </div>
+              </div>
+
+              <!-- منزلقات قص الزيادة من أول الموسيقى ومن آخرها -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <div class="bg-slate-900 p-2 rounded-xl border border-slate-800 flex flex-col gap-1">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-bold text-amber-300">✂️ قص من أوله (البداية):</span>
+                    <span id="bgmTrimStartLabel" class="font-mono font-black text-emerald-300">00:00:00</span>
+                  </div>
+                  <input id="bgmTrimStartSlider" type="range" min="0" max="150" step="0.5" value="0" class="w-full">
+                </div>
+                <div class="bg-slate-900 p-2 rounded-xl border border-slate-800 flex flex-col gap-1">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-bold text-amber-300">✂️ قص من آخره (النهاية):</span>
+                    <span id="bgmTrimEndLabel" class="font-mono font-black text-rose-300">00:02:30</span>
+                  </div>
+                  <input id="bgmTrimEndSlider" type="range" min="1" max="150" step="0.5" value="150" class="w-full">
+                </div>
+              </div>
+            </div>
+
+            <!-- زر علامة صح ✓ لاعتماد القص وإظهار جدول زمن الموسيقى وزمن المشهد -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span id="bgmTrimKeptSummaryBadge" class="text-[11px] font-black text-emerald-300">الصافي بعد القص: 120 ثانية</span>
+              <button id="btnConfirmBgmTrimCheck" type="button" class="touch-btn px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 font-black text-xs sm:text-sm shadow-lg flex items-center gap-2">
+                <span>✔️</span>
+                <span>اعتماد وإظهار جدول المشاهد والموسيقى</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- المرحلة 2 (تظهر بعد الضغط على علامة صح ✓): جدول زمن الموسيقى وزمن المشهد والنتائج -->
+          <div id="bgmSmartScenesTableSection" class="hidden bg-slate-950 p-3.5 rounded-xl border-2 border-emerald-500/40 flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+              <div>
+                <h4 class="text-xs sm:text-sm font-black text-emerald-300">📊 جدول ربط وتقطيع زمن الموسيقى مع زمن المشهد (ذكي وتلقائي)</h4>
+                <p class="text-[10px] text-slate-400">يبدأ الجدول بخانة واحدة، وعند تعبئتها يفتح خانة جديدة تلقائياً حتى تنتهي المشاهد (ولو جمعت كل المشاهد في أول خانة يعتمدها فوراً!):</p>
+              </div>
+              <button id="btnReopenTrimDesigner" type="button" class="touch-btn px-3 py-1 rounded-lg bg-slate-800 text-amber-300 text-[11px] font-black">🎚️ عودة لشريط القص</button>
+            </div>
+
+            <!-- ترويسة الجدول -->
+            <div class="overflow-x-auto custom-scroll">
+              <table class="w-full text-right border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800 text-amber-300 bg-slate-900/90">
+                    <th class="p-2 font-black">#</th>
+                    <th class="p-2 font-black">🎵 زمن الموسيقى (من - إلى) + اختيار الأغنية ▾</th>
+                    <th class="p-2 font-black">🎬 زمن المشهد (من المشهد ... إلى المشهد ...)</th>
+                    <th class="p-2 font-black">⚖️ النتائج والتوجيه</th>
+                  </tr>
+                </thead>
+                <tbody id="bgmSmartTableBody" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
+            <div id="bgmTableSmartFooterStatus" class="text-[11px] font-black text-cyan-300 bg-slate-900/90 px-3 py-2 rounded-xl border border-slate-800"></div>
+          </div>
+
+          <div class="hidden">
+            <input id="bgmOffsetSlider" type="range" min="0" max="100" step="0.1" value="0">
+            <input id="bgmLiveProgressSlider" type="range" min="0" max="100" step="0.1" value="0">
+            <span id="bgmOffsetValueLabel"></span>
           </div>
         </div>
         <div id="subViewVoiceDialogues">
@@ -4850,16 +4921,25 @@
 
       state._lastAppliedBgmCutId = null;
       state._activeBgmCut = null;
-      if (state.bgmLoaded && state.bgmAudio) {
-        try {
-          state.bgmAudio.pause();
-          const firstCutStart = (Array.isArray(state.bgmSceneCuts) && state.bgmSceneCuts.length > 0)
-            ? (state.bgmSceneCuts[0].startSec || 0)
-            : (state.bgmStartOffset || 0);
-          state.bgmAudio.currentTime = Math.min(firstCutStart, Math.max(0, (state.bgmAudio.duration || 0) - 0.1));
-          state.bgmAudio.volume = state.bgmVolume;
-          state.bgmAudio.play().catch(() => {});
-        } catch (err) {}
+      if (Array.isArray(state.bgmTracks)) {
+        state.bgmTracks.forEach(t => {
+          if (t && t.audioEl) {
+            try { t.audioEl.pause(); } catch (e) {}
+          }
+        });
+      }
+      if (state.bgmLoaded && Array.isArray(state.bgmTracks) && state.bgmTracks.length > 0) {
+        const firstRow = (Array.isArray(state.bgmTableRows) && state.bgmTableRows.length > 0) ? state.bgmTableRows[0] : null;
+        const firstTrk = (firstRow && state.bgmTracks[firstRow.trackIndex || 0]) ? state.bgmTracks[firstRow.trackIndex || 0] : state.bgmTracks[0];
+        if (firstTrk && firstTrk.audioEl) {
+          state.bgmAudio = firstTrk.audioEl;
+          try {
+            const firstStart = firstRow ? (firstRow.musicFromSec || 0) : (firstTrk.trimStart || state.bgmStartOffset || 0);
+            firstTrk.audioEl.currentTime = Math.min(firstStart, Math.max(0, (firstTrk.audioEl.duration || 999) - 0.05));
+            firstTrk.audioEl.volume = state.bgmVolume ?? 0.75;
+            firstTrk.audioEl.play().catch(() => {});
+          } catch (err) {}
+        }
       }
 
       if (state.timeline.length > 0) {
@@ -5802,32 +5882,38 @@
         }
       }
 
-      // ✂️🎵 تبديل مقطوعة الموسيقى المقطعة تلقائياً عند الانتقال بين المشاهد (مشهد أول، مشهد ثاني...)!
-      if (state.bgmLoaded && state.bgmAudio && Array.isArray(state.bgmSceneCuts) && state.bgmSceneCuts.length > 0) {
-        let matchedCut = null;
-        const hasExplicitSceneMarkers = state.timeline.some(tEv => (tEv.sceneNumber || 1) > 1);
-        if (hasExplicitSceneMarkers && ev.sceneNumber) {
-          matchedCut = state.bgmSceneCuts.find(sc => sc.sceneNum === ev.sceneNumber) || null;
-        }
-        if (!matchedCut) {
-          for (let scIdx = 0; scIdx < state.bgmSceneCuts.length; scIdx++) {
-            const sc = state.bgmSceneCuts[scIdx];
-            if ((sc.triggerEventIndex ?? 0) <= idx) {
-              matchedCut = sc;
-            }
-          }
-        }
-        if (matchedCut) {
-          state._activeBgmCut = matchedCut;
-          if (state._lastAppliedBgmCutId !== matchedCut.id || idx === 0) {
-            state._lastAppliedBgmCutId = matchedCut.id;
-            try {
-              const targetStart = Math.max(0, Math.min((state.bgmAudio.duration || 9999) - 0.1, matchedCut.startSec || 0));
-              state.bgmAudio.currentTime = targetStart;
-              if (state.isPlaying && state.bgmAudio.paused) {
-                state.bgmAudio.play().catch(() => {});
+      // ✂️🎵 نظام تشغيل وتبديل قطع الموسيقى التلقائي من جدول المشاهد (يدعم حتى 3 أغاني، والقفز لأي ثانية مثل 00:01:23 ثم العودة إلى 00:00:01-00:00:30)!
+      if (state.bgmLoaded && Array.isArray(state.bgmTracks) && state.bgmTracks.length > 0) {
+        const rows = Array.isArray(state.bgmTableRows) && state.bgmTableRows.length > 0 ? state.bgmTableRows : null;
+        if (rows) {
+          let matchedRow = rows.find(r => idx >= (r.fromSceneIdx ?? 0) && idx <= (r.toSceneIdx ?? 999)) || rows[rows.length - 1];
+          if (matchedRow) {
+            const trk = state.bgmTracks[matchedRow.trackIndex || 0] || state.bgmTracks[0];
+            if (trk && trk.audioEl) {
+              state.bgmTracks.forEach(t => {
+                if (t !== trk && t.audioEl && !t.audioEl.paused) {
+                  try { t.audioEl.pause(); } catch (e) {}
+                }
+              });
+              state.bgmAudio = trk.audioEl;
+              state._activeBgmCut = {
+                id: matchedRow.id,
+                startSec: matchedRow.musicFromSec || 0,
+                endSec: matchedRow.musicToSec || trk.duration || 150,
+                trackIndex: matchedRow.trackIndex || 0
+              };
+              if (state._lastAppliedBgmCutId !== matchedRow.id || idx === (matchedRow.fromSceneIdx ?? 0) || idx === 0) {
+                state._lastAppliedBgmCutId = matchedRow.id;
+                try {
+                  const targetStart = Math.max(0, Math.min((trk.audioEl.duration || 9999) - 0.05, matchedRow.musicFromSec || 0));
+                  trk.audioEl.currentTime = targetStart;
+                  trk.audioEl.volume = state.bgmVolume ?? 0.75;
+                  if (state.isPlaying && trk.audioEl.paused) {
+                    trk.audioEl.play().catch(() => {});
+                  }
+                } catch (err) {}
               }
-            } catch (err) {}
+            }
           }
         }
       }
@@ -8919,35 +9005,9 @@
       const minVisX = camX - viewHalfW;
       const maxVisX = camX + viewHalfW;
 
-      // 🌍🖼️ إذا اختار المستخدم صورة كعالم جاهز من الاستوديو / الملفات (أو صورة خلفية جاهزة):
+      // 🌍🖼️ إذا اختار المستخدم صورة خلفية العالم: الصورة مرسومة ثابتة 100% على كامل الشاشة في renderCameraViewport فلا نرسمها متحركة هنا حتى لا تتحرك عند القفز أو النزول!
       const hasCustomWorldImg = Boolean(state.customBgImage);
       const hideProceduralForCustomWorld = hasCustomWorldImg && (state.customWorldPureImage !== false);
-      if (hasCustomWorldImg && state.customWorldSpanMode !== 'fixed_screen') {
-        const tileW = 1100;
-        const tileH = 660;
-        const tileTopY = GROUND_Y - 510;
-        const firstTileIdx = Math.floor((minVisX - 200) / tileW);
-        const lastTileIdx = Math.ceil((maxVisX + 200) / tileW);
-        for (let tIdx = firstTileIdx; tIdx <= lastTileIdx; tIdx++) {
-          const tx = tIdx * tileW;
-          ctx.save();
-          if (Math.abs(tIdx) % 2 === 1) {
-            ctx.translate(tx + tileW, tileTopY);
-            ctx.scale(-1, 1);
-            try { ctx.drawImage(state.customBgImage, 0, 0, tileW, tileH); } catch (e) {}
-          } else {
-            try { ctx.drawImage(state.customBgImage, tx, tileTopY, tileW, tileH); } catch (e) {}
-          }
-          ctx.restore();
-        }
-        // خط أرضية خفيف شفاف فوق صورة العالم المستوردة لضمان وضوح موضع أقدام الشخصيات والحفر
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(minVisX - 80, GROUND_Y);
-        ctx.lineTo(maxVisX + 80, GROUND_Y);
-        ctx.stroke();
-      }
 
       if (!hideProceduralForCustomWorld) {
       // 1. Ground Base Plane across entire open world (-1500 to +5000)
@@ -11467,6 +11527,13 @@
       ctx.beginPath();
       ctx.rect(vpX, vpY, vpW, vpH);
       ctx.clip();
+
+      // تثبيت صورة خلفية العالم 100% بحجم الشاشة داخل الكاميرا قبل أي تحريك أو تقريب حتى لا تتحرك أثناء القفز أو النزول ولا يظهر ما خلفها أبداً!
+      if (state.customBgImage) {
+        try {
+          ctx.drawImage(state.customBgImage, vpX, vpY, vpW, vpH);
+        } catch (err) {}
+      }
 
       const centerX = vpX + vpW * 0.5;
       const centerY = vpY + vpH * 0.62;
@@ -14221,280 +14288,597 @@
         state.characters[state.selectedCharSlot].lightningActive = e.target.checked;
       });
 
+      // ==================== محرك مصمم قص الموسيقى البدائي + علامة الصح ✓ + جدول زمن الموسيقى وزمن المشهد الذكي (يدعم حتى 3 أغاني) ====================
       function formatBgmTime(sec) {
-        if (!isFinite(sec) || sec < 0) return '00:00';
-        const m = Math.floor(sec / 60);
-        const s = Math.floor(sec % 60);
-        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        if (!isFinite(sec) || sec < 0) return '00:00:00';
+        const totalS = Math.round(sec);
+        const h = Math.floor(totalS / 3600);
+        const m = Math.floor((totalS % 3600) / 60);
+        const s = totalS % 60;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       }
       window.formatBgmTime = formatBgmTime;
 
+      function parseSmartTimeCode(rawStr, fallbackSec = 0) {
+        if (rawStr === undefined || rawStr === null) return fallbackSec;
+        const norm = normalizeDigits(String(rawStr)).trim().replace(/[^0-9:.]/g, '');
+        if (!norm) return fallbackSec;
+        const parts = norm.split(':').map(p => parseFloat(p) || 0);
+        if (parts.length >= 3) {
+          // مثل 00:00:40 أو 00:00:60 أو 00:01:23
+          return Math.max(0, parts[0] * 3600 + parts[1] * 60 + parts[2]);
+        } else if (parts.length === 2) {
+          return Math.max(0, parts[0] * 60 + parts[1]);
+        }
+        const v = parseFloat(norm);
+        return isNaN(v) ? fallbackSec : Math.max(0, v);
+      }
+
+      const arabicOrdinalSceneNames = [
+        'المشهد الأول', 'المشهد الثاني', 'المشهد الثالث', 'المشهد الرابع', 'المشهد الخامس',
+        'المشهد السادس', 'المشهد السابع', 'المشهد الثامن', 'المشهد التاسع', 'المشهد العاشر',
+        'المشهد 11', 'المشهد 12', 'المشهد 13', 'المشهد 14', 'المشهد 15'
+      ];
+      const getArabicSceneName = (idx) => arabicOrdinalSceneNames[idx] || `المشهد ${idx + 1}`;
+
+      state.bgmTracks = state.bgmTracks || []; // بحد أقصى 3 أغاني: موسيقى 1، موسيقى 2، موسيقى 3
+      state.activeBgmTrackIdx = 0;
+      state.bgmTableRows = state.bgmTableRows || [];
+
       const btnPickBgmFile = document.getElementById('btnPickBgmFile');
+      const btnAddAnotherBgmTrack = document.getElementById('btnAddAnotherBgmTrack');
       const bgmFileInput = document.getElementById('bgmFileInput');
       const bgmSyncBar = document.getElementById('bgmSyncBar');
-      const bgmOffsetSlider = document.getElementById('bgmOffsetSlider');
-      const bgmLiveProgressSlider = document.getElementById('bgmLiveProgressSlider');
       const bgmVolumeSlider = document.getElementById('bgmVolumeSlider');
+      const bgmTrimStartSlider = document.getElementById('bgmTrimStartSlider');
+      const bgmTrimEndSlider = document.getElementById('bgmTrimEndSlider');
+
+      function getTotalFilmDurationSec() {
+        const tl = state.timeline || [];
+        if (tl.length === 0) return 120;
+        return Math.max(1, Number(tl.reduce((acc, ev) => acc + (ev.duration || 4), 0).toFixed(1)));
+      }
+
+      function getSceneRangeStartEndSec(fromIdx, toIdx) {
+        const tl = state.timeline || [];
+        if (tl.length === 0) return { startSec: 0, endSec: 120, durSec: 120 };
+        const f = Math.max(0, Math.min(tl.length - 1, fromIdx));
+        const t = Math.max(f, Math.min(tl.length - 1, toIdx));
+        let startSec = 0;
+        for (let i = 0; i < f; i++) startSec += (tl[i].duration || 4);
+        let endSec = startSec;
+        for (let i = f; i <= t; i++) endSec += (tl[i].duration || 4);
+        return {
+          startSec: Number(startSec.toFixed(1)),
+          endSec: Number(endSec.toFixed(1)),
+          durSec: Number(Math.max(0.5, endSec - startSec).toFixed(1))
+        };
+      }
+
+      function renderBgmTracksPillsUI() {
+        const pillsBox = document.getElementById('bgmTracksPillsContainer');
+        const countBadge = document.getElementById('bgmTracksCountBadge');
+        const addBtn = document.getElementById('btnAddAnotherBgmTrack');
+        if (countBadge) countBadge.textContent = String(state.bgmTracks.length);
+        if (addBtn) {
+          if (state.bgmTracks.length >= 3) {
+            addBtn.textContent = '✅ اكتمل الحد الأقصى (3/3 أغاني)';
+            addBtn.classList.add('opacity-60');
+          } else {
+            addBtn.textContent = `➕ إضافة أغنية أخرى (${state.bgmTracks.length}/3)`;
+            addBtn.classList.remove('opacity-60');
+          }
+        }
+        if (!pillsBox) return;
+        pillsBox.innerHTML = '';
+        state.bgmTracks.forEach((trk, idx) => {
+          trk.label = `موسيقى ${idx + 1}`;
+          const isAct = (idx === state.activeBgmTrackIdx);
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = `touch-btn px-2.5 py-1 rounded-lg text-[11px] font-black border flex items-center gap-1.5 ${
+            isAct ? 'bg-purple-600 text-white border-purple-300 shadow' : 'bg-slate-950 text-slate-300 border-slate-700'
+          }`;
+          pill.innerHTML = `<span>🎵 ${trk.label}</span><span class="text-[10px] opacity-80">(${Math.round(trk.duration || 0)}ث)</span>`;
+          pill.addEventListener('click', () => {
+            state.activeBgmTrackIdx = idx;
+            state.bgmAudio = trk.audioEl;
+            renderBgmTracksPillsUI();
+            refreshPrimitiveTrimDesignerUI();
+          });
+          pillsBox.appendChild(pill);
+        });
+      }
+
+      function refreshPrimitiveTrimDesignerUI() {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (!trk) return;
+        const filmSec = getTotalFilmDurationSec();
+        const musicSec = Math.max(1, Number((trk.duration || 150).toFixed(1)));
+        const maxBar = Math.max(filmSec, musicSec, 1);
+
+        const filmBar = document.getElementById('bgmVisualFilmStripBar');
+        const filmLbl = document.getElementById('bgmFilmBarDurationLabel');
+        if (filmBar) filmBar.style.width = `${Math.max(18, Math.min(100, (filmSec / maxBar) * 100)).toFixed(1)}%`;
+        if (filmLbl) filmLbl.textContent = `${filmSec} ثانية (${formatBgmTime(filmSec)})`;
+
+        const musicFullBar = document.getElementById('bgmVisualMusicFullBar');
+        const musicKeptBar = document.getElementById('bgmVisualMusicKeptBar');
+        const musicLbl = document.getElementById('bgmMusicBarDurationLabel');
+        const activeTitle = document.getElementById('bgmActiveTrackTrimTitle');
+        if (activeTitle) activeTitle.textContent = `${trk.label} — ${trk.name}`;
+        if (musicFullBar) musicFullBar.style.width = `${Math.max(18, Math.min(100, (musicSec / maxBar) * 100)).toFixed(1)}%`;
+        if (musicLbl) musicLbl.textContent = `${musicSec} ثانية (${formatBgmTime(musicSec)})`;
+
+        if (bgmTrimStartSlider) {
+          bgmTrimStartSlider.max = String(musicSec);
+          bgmTrimStartSlider.value = String(trk.trimStart || 0);
+        }
+        if (bgmTrimEndSlider) {
+          bgmTrimEndSlider.max = String(musicSec);
+          bgmTrimEndSlider.value = String(trk.trimEnd || musicSec);
+        }
+
+        const startS = Math.max(0, Math.min(musicSec - 0.5, trk.trimStart || 0));
+        const endS = Math.max(startS + 0.5, Math.min(musicSec, trk.trimEnd || musicSec));
+        const keptDur = Number((endS - startS).toFixed(1));
+
+        document.getElementById('bgmTrimStartLabel').textContent = formatBgmTime(startS);
+        document.getElementById('bgmTrimEndLabel').textContent = formatBgmTime(endS);
+
+        if (musicKeptBar) {
+          const startPct = (startS / musicSec) * 100;
+          const widthPct = Math.max(4, ((endS - startS) / musicSec) * 100);
+          musicKeptBar.style.right = `${startPct.toFixed(1)}%`;
+          musicKeptBar.style.width = `${widthPct.toFixed(1)}%`;
+          musicKeptBar.textContent = `🎵 المقطع المختار: ${keptDur}ث (${formatBgmTime(startS)} -> ${formatBgmTime(endS)})`;
+        }
+
+        const diff = Number((keptDur - filmSec).toFixed(1));
+        const hintEl = document.getElementById('bgmTrimComparisonHint');
+        const sumEl = document.getElementById('bgmTrimKeptSummaryBadge');
+        if (Math.abs(diff) <= 1.0) {
+          if (hintEl) hintEl.textContent = '✅ ممتاز! طول الموسيقى بعد القص يطابق طول الفيلم تماماً';
+          if (sumEl) sumEl.textContent = `✅ الصافي بعد القص: ${keptDur} ثانية (متطابق مع الفيلم ${filmSec}ث)`;
+        } else if (diff > 1.0) {
+          if (hintEl) hintEl.textContent = `⚠️ الموسيقى أطول من الفيلم بـ ${diff} ثانية — يمكنك قص الزيادة من أول الشريط أو آخره ثم الضغط على علامة صح ✓`;
+          if (sumEl) sumEl.textContent = `الصافي بعد القص: ${keptDur} ثانية (زيادة +${diff}ث عن الفيلم)`;
+        } else {
+          if (hintEl) hintEl.textContent = `ℹ️ الموسيقى أقصر من الفيلم بـ ${Math.abs(diff)} ثانية — اضغط علامة صح ✓ لتوزيعها على المشاهد في الجدول`;
+          if (sumEl) sumEl.textContent = `الصافي بعد القص: ${keptDur} ثانية (أقصر بـ ${Math.abs(diff)}ث عن الفيلم)`;
+        }
+      }
+
+      bgmTrimStartSlider?.addEventListener('input', e => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (!trk) return;
+        let val = parseFloat(e.target.value) || 0;
+        if (val >= (trk.trimEnd || trk.duration) - 1) val = Math.max(0, (trk.trimEnd || trk.duration) - 1);
+        trk.trimStart = val;
+        if (trk.audioEl) trk.audioEl.currentTime = val;
+        refreshPrimitiveTrimDesignerUI();
+      });
+
+      bgmTrimEndSlider?.addEventListener('input', e => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (!trk) return;
+        let val = parseFloat(e.target.value) || trk.duration;
+        if (val <= (trk.trimStart || 0) + 1) val = Math.min(trk.duration, (trk.trimStart || 0) + 1);
+        trk.trimEnd = val;
+        refreshPrimitiveTrimDesignerUI();
+      });
+
+      // عند الضغط على علامة صح ✓: نعتمد القص ونفتح الجدول الذكي بخانة واحدة في البداية!
+      document.getElementById('btnConfirmBgmTrimCheck')?.addEventListener('click', () => {
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        const totalScenes = Math.max(1, (state.timeline && state.timeline.length) || 1);
+        const sRange = getSceneRangeStartEndSec(0, totalScenes - 1);
+        const mStart = trk ? (trk.trimStart || 0) : 0;
+        const mEnd = trk ? (trk.trimEnd || trk.duration || sRange.durSec) : sRange.durSec;
+
+        if (!Array.isArray(state.bgmTableRows) || state.bgmTableRows.length === 0) {
+          // يبدأ الجدول بخانة واحدة فقط في البداية!
+          state.bgmTableRows = [
+            {
+              id: 'row_1',
+              trackIndex: state.activeBgmTrackIdx || 0,
+              musicFromSec: Number(mStart.toFixed(1)),
+              musicToSec: Number(mEnd.toFixed(1)),
+              fromSceneIdx: 0,
+              toSceneIdx: totalScenes - 1,
+              sceneFromSec: sRange.startSec,
+              sceneToSec: sRange.endSec
+            }
+          ];
+        } else {
+          // تحديث الخانة الأولى بالمقطع المقصوص
+          state.bgmTableRows[0].trackIndex = state.activeBgmTrackIdx || 0;
+          state.bgmTableRows[0].musicFromSec = Number(mStart.toFixed(1));
+          state.bgmTableRows[0].musicToSec = Number(mEnd.toFixed(1));
+        }
+
+        document.getElementById('bgmPrimitiveTrimDesigner')?.classList.add('hidden');
+        const tblSec = document.getElementById('bgmSmartScenesTableSection');
+        if (tblSec) {
+          tblSec.classList.remove('hidden');
+          tblSec.classList.add('flex');
+        }
+        renderBgmSmartTableUI();
+        restartScenePlayback();
+        showToast('✔️ تم اعتماد القص وفتح جدول زمن الموسيقى وزمن المشهد الذكي!');
+      });
+
+      document.getElementById('btnReopenTrimDesigner')?.addEventListener('click', () => {
+        document.getElementById('bgmPrimitiveTrimDesigner')?.classList.remove('hidden');
+        refreshPrimitiveTrimDesignerUI();
+      });
+
+      // فحص ذكي لصفوف الجدول: يبدأ بخانة واحدة، وعند تعبئتها بجزء من المشاهد يفتح خانة جديدة تلقائياً حتى تنتهي المشاهد (ولو جمع كل المشاهد في أول خانة يعلم التطبيق ذلك ولا يفتح خانة زائدة)!
+      function syncSmartProgressiveTableRows() {
+        const totalScenes = Math.max(1, (state.timeline && state.timeline.length) || 1);
+        if (!Array.isArray(state.bgmTableRows) || state.bgmTableRows.length === 0) {
+          const trk0 = state.bgmTracks[0];
+          const sr = getSceneRangeStartEndSec(0, totalScenes - 1);
+          state.bgmTableRows = [{
+            id: 'row_1',
+            trackIndex: 0,
+            musicFromSec: trk0 ? (trk0.trimStart || 0) : 0,
+            musicToSec: trk0 ? (trk0.trimEnd || trk0.duration || sr.durSec) : sr.durSec,
+            fromSceneIdx: 0,
+            toSceneIdx: totalScenes - 1,
+            sceneFromSec: sr.startSec,
+            sceneToSec: sr.endSec
+          }];
+        }
+
+        // إذا كانت أي خانة تصل إلى آخر مشهد (toSceneIdx >= totalScenes - 1)، نحذف أي خانات بعدها لأن المشاهد انتهت!
+        for (let i = 0; i < state.bgmTableRows.length; i++) {
+          const r = state.bgmTableRows[i];
+          r.fromSceneIdx = Math.max(0, Math.min(totalScenes - 1, r.fromSceneIdx ?? 0));
+          r.toSceneIdx = Math.max(r.fromSceneIdx, Math.min(totalScenes - 1, r.toSceneIdx ?? (totalScenes - 1)));
+          if (r.toSceneIdx >= totalScenes - 1 && i < state.bgmTableRows.length - 1) {
+            state.bgmTableRows.splice(i + 1);
+            break;
+          }
+        }
+
+        // إذا كانت الخانة الأخيرة لا تغطي حتى آخر مشهد (lastRow.toSceneIdx < totalScenes - 1)، نفتح خانة جديدة تلقائياً للمشاهد المتبقية!
+        const lastRow = state.bgmTableRows[state.bgmTableRows.length - 1];
+        if (lastRow && lastRow.toSceneIdx < totalScenes - 1) {
+          const nextFromScene = lastRow.toSceneIdx + 1;
+          const nextToScene = totalScenes - 1;
+          const srNext = getSceneRangeStartEndSec(nextFromScene, nextToScene);
+          const trkIdx = Math.min(state.bgmTracks.length - 1, lastRow.trackIndex || 0);
+          const trk = state.bgmTracks[Math.max(0, trkIdx)];
+          const nextMFrom = 0;
+          const nextMTo = trk ? Math.min(trk.duration || 60, srNext.durSec) : srNext.durSec;
+          state.bgmTableRows.push({
+            id: 'row_' + (state.bgmTableRows.length + 1) + '_' + Date.now(),
+            trackIndex: Math.max(0, trkIdx),
+            musicFromSec: Number(nextMFrom.toFixed(1)),
+            musicToSec: Number(nextMTo.toFixed(1)),
+            fromSceneIdx: nextFromScene,
+            toSceneIdx: nextToScene,
+            sceneFromSec: srNext.startSec,
+            sceneToSec: srNext.endSec
+          });
+        }
+      }
+
+      function renderBgmSmartTableUI() {
+        syncSmartProgressiveTableRows();
+        const tbody = document.getElementById('bgmSmartTableBody');
+        const footerEl = document.getElementById('bgmTableSmartFooterStatus');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        const totalScenes = Math.max(1, (state.timeline && state.timeline.length) || 1);
+
+        state.bgmTableRows.forEach((row, rIdx) => {
+          const tr = document.createElement('tr');
+          tr.className = 'bg-slate-900/60 hover:bg-slate-900 transition-all';
+
+          // خيارات السهم الصغير لاختيار الأغنية (موسيقى 1، موسيقى 2، موسيقى 3)
+          let tracksOptsHtml = '';
+          const tracksList = state.bgmTracks.length > 0 ? state.bgmTracks : [{ label: 'موسيقى 1', name: 'الافتراضية', duration: 150 }];
+          tracksList.forEach((t, tIdx) => {
+            const sel = (row.trackIndex === tIdx) ? 'selected' : '';
+            tracksOptsHtml += `<option value="${tIdx}" ${sel}>🎵 ${t.label} (${t.name.slice(0, 14)})</option>`;
+          });
+
+          // خيارات من المشهد ... إلى المشهد ...
+          let fromSceneOpts = '';
+          let toSceneOpts = '';
+          for (let s = 0; s < totalScenes; s++) {
+            const sName = getArabicSceneName(s);
+            fromSceneOpts += `<option value="${s}" ${row.fromSceneIdx === s ? 'selected' : ''}>${sName}</option>`;
+            toSceneOpts += `<option value="${s}" ${row.toSceneIdx === s ? 'selected' : ''}>${sName}</option>`;
+          }
+
+          const musicDur = Math.max(0, Number((row.musicToSec - row.musicFromSec).toFixed(1)));
+          const sceneDur = Math.max(0, Number((row.sceneToSec - row.sceneFromSec).toFixed(1)));
+          const diff = Number((musicDur - sceneDur).toFixed(1));
+
+          let resultHtml = '';
+          if (Math.abs(diff) <= 1.0) {
+            resultHtml = `
+              <div class="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-black text-[11px]">
+                ✅ الوقت مناسب ومتطابق! (${musicDur}ث = ${sceneDur}ث)
+              </div>
+            `;
+          } else if (sceneDur > musicDur + 1.0) {
+            const extraS = Number((sceneDur - musicDur).toFixed(1));
+            resultHtml = `
+              <div class="p-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 font-black text-[11px] flex flex-col gap-1">
+                <span>⚠️ المشهد أطول بـ (${extraS} ثانية)</span>
+                <span class="text-[10px] text-rose-300">💡 التوجيه: احذف مشهداً أو طوّل زمن الموسيقى!</span>
+                <button type="button" class="btn-auto-fit-row touch-btn mt-0.5 py-1 px-2 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-black">⚡ تطويل الموسيقى تلقائياً لتطابق المشهد</button>
+              </div>
+            `;
+          } else {
+            const extraM = Number((musicDur - sceneDur).toFixed(1));
+            resultHtml = `
+              <div class="p-2 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 font-black text-[11px] flex flex-col gap-1">
+                <span>⚠️ الموسيقى أطول بـ (${extraM} ثانية)</span>
+                <span class="text-[10px] text-amber-300">💡 التوجيه: قص/قلل زمن الموسيقى أو أضف مشهداً!</span>
+                <button type="button" class="btn-auto-fit-row touch-btn mt-0.5 py-1 px-2 rounded-lg bg-cyan-400 text-slate-950 text-[10px] font-black">✂️ قص الموسيقى تلقائياً على قدر المشهد (${sceneDur}ث)</button>
+              </div>
+            `;
+          }
+
+          tr.innerHTML = `
+            <td class="p-2.5 align-top font-black text-amber-300">
+              <div class="flex flex-col items-center gap-1">
+                <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-[11px]">${rIdx + 1}</span>
+                <button type="button" class="btn-preview-row touch-btn px-2 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-black" title="استماع للثواني المحددة في هذه الخانة">▶️</button>
+              </div>
+            </td>
+            <td class="p-2.5 align-top">
+              <div class="flex flex-col gap-1.5 bg-slate-950 p-2.5 rounded-xl border border-purple-500/30">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] font-bold text-purple-300">الأغنية ▾:</span>
+                  <select class="sel-row-track bg-slate-900 border border-purple-500/40 rounded-lg px-2 py-1 text-[11px] font-black text-purple-200">
+                    ${tracksOptsHtml}
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 pt-1">
+                  <div>
+                    <label class="block text-[10px] text-slate-400 font-bold mb-0.5">من الثانية:</label>
+                    <input type="text" dir="ltr" value="${formatBgmTime(row.musicFromSec)}" class="inp-row-m-from w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-xs font-black text-emerald-300 text-center">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-400 font-bold mb-0.5">إلى الثانية:</label>
+                    <input type="text" dir="ltr" value="${formatBgmTime(row.musicToSec)}" class="inp-row-m-to w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-xs font-black text-emerald-300 text-center">
+                  </div>
+                </div>
+                <div class="text-[10px] font-bold text-slate-400 text-center">مدة الموسيقى المأخوذة: <strong class="text-emerald-300">${musicDur} ثانية</strong></div>
+              </div>
+            </td>
+            <td class="p-2.5 align-top">
+              <div class="flex flex-col gap-1.5 bg-slate-950 p-2.5 rounded-xl border border-cyan-500/30">
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div>
+                    <label class="block text-[10px] text-cyan-300 font-bold mb-0.5">من:</label>
+                    <select class="sel-row-s-from w-full bg-slate-900 border border-cyan-500/40 rounded-lg px-1.5 py-1 text-[11px] font-black text-white">
+                      ${fromSceneOpts}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-cyan-300 font-bold mb-0.5">إلى:</label>
+                    <select class="sel-row-s-to w-full bg-slate-900 border border-cyan-500/40 rounded-lg px-1.5 py-1 text-[11px] font-black text-white">
+                      ${toSceneOpts}
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                  <div>
+                    <label class="block text-[10px] text-slate-400 font-bold mb-0.5">من الثانية:</label>
+                    <input type="text" dir="ltr" value="${formatBgmTime(row.sceneFromSec)}" class="inp-row-s-from w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-xs font-black text-cyan-300 text-center">
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-slate-400 font-bold mb-0.5">إلى الثانية:</label>
+                    <input type="text" dir="ltr" value="${formatBgmTime(row.sceneToSec)}" class="inp-row-s-to w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-xs font-black text-cyan-300 text-center">
+                  </div>
+                </div>
+                <div class="text-[10px] font-bold text-slate-400 text-center">زمن المشهد: <strong class="text-cyan-300">${sceneDur} ثانية</strong></div>
+              </div>
+            </td>
+            <td class="p-2.5 align-top">
+              ${resultHtml}
+            </td>
+          `;
+
+          tr.querySelector('.sel-row-track')?.addEventListener('change', e => {
+            row.trackIndex = parseInt(e.target.value || '0', 10);
+            renderBgmSmartTableUI();
+          });
+
+          tr.querySelector('.inp-row-m-from')?.addEventListener('change', e => {
+            row.musicFromSec = parseSmartTimeCode(e.target.value, row.musicFromSec);
+            if (row.musicToSec <= row.musicFromSec) row.musicToSec = row.musicFromSec + 5;
+            renderBgmSmartTableUI();
+          });
+
+          tr.querySelector('.inp-row-m-to')?.addEventListener('change', e => {
+            row.musicToSec = Math.max(row.musicFromSec + 0.5, parseSmartTimeCode(e.target.value, row.musicToSec));
+            renderBgmSmartTableUI();
+          });
+
+          tr.querySelector('.sel-row-s-from')?.addEventListener('change', e => {
+            row.fromSceneIdx = parseInt(e.target.value || '0', 10);
+            if (row.toSceneIdx < row.fromSceneIdx) row.toSceneIdx = row.fromSceneIdx;
+            const sr = getSceneRangeStartEndSec(row.fromSceneIdx, row.toSceneIdx);
+            row.sceneFromSec = sr.startSec;
+            row.sceneToSec = sr.endSec;
+            renderBgmSmartTableUI();
+          });
+
+          tr.querySelector('.sel-row-s-to')?.addEventListener('change', e => {
+            row.toSceneIdx = Math.max(row.fromSceneIdx, parseInt(e.target.value || '0', 10));
+            const sr = getSceneRangeStartEndSec(row.fromSceneIdx, row.toSceneIdx);
+            row.sceneFromSec = sr.startSec;
+            row.sceneToSec = sr.endSec;
+            // عند اختيار نهاية المشهد في الخانة الحالية: إذا لم يكن هو المشهد الأخير يفتح التطبيق خانة جديدة تلقائياً، ولو انتهت كل المشاهد في الخانة الأولى يعلم التطبيق ذلك!
+            renderBgmSmartTableUI();
+          });
+
+          tr.querySelector('.inp-row-s-from')?.addEventListener('change', e => {
+            row.sceneFromSec = parseSmartTimeCode(e.target.value, row.sceneFromSec);
+            if (row.sceneToSec <= row.sceneFromSec) row.sceneToSec = row.sceneFromSec + 4;
+            renderBgmSmartTableUI();
+          });
+
+          tr.querySelector('.inp-row-s-to')?.addEventListener('change', e => {
+            row.sceneToSec = Math.max(row.sceneFromSec + 0.5, parseSmartTimeCode(e.target.value, row.sceneToSec));
+            const newSpanDur = Math.max(1, row.sceneToSec - row.sceneFromSec);
+            const countScenesInRow = Math.max(1, (row.toSceneIdx - row.fromSceneIdx) + 1);
+            const perSceneDur = Number((newSpanDur / countScenesInRow).toFixed(2));
+            for (let s = row.fromSceneIdx; s <= row.toSceneIdx; s++) {
+              if (state.timeline[s]) state.timeline[s].duration = perSceneDur;
+            }
+            renderBgmSmartTableUI();
+          });
+
+          tr.querySelector('.btn-auto-fit-row')?.addEventListener('click', () => {
+            row.musicToSec = Number((row.musicFromSec + sceneDur).toFixed(1));
+            renderBgmSmartTableUI();
+            showToast(`✂️✅ تم ضبط وقطع الموسيقى في الخانة #${rIdx + 1} على (${formatBgmTime(row.musicFromSec)} إلى ${formatBgmTime(row.musicToSec)}) لتطابق زمن المشهد!`);
+          });
+
+          tr.querySelector('.btn-preview-row')?.addEventListener('click', () => {
+            const trk = state.bgmTracks[row.trackIndex || 0] || state.bgmTracks[0];
+            if (!trk || !trk.audioEl) return;
+            state.bgmTracks.forEach(t => { if (t !== trk && t.audioEl) try { t.audioEl.pause(); } catch (e) {} });
+            state.bgmAudio = trk.audioEl;
+            state._activeBgmCut = { id: row.id, startSec: row.musicFromSec, endSec: row.musicToSec, trackIndex: row.trackIndex || 0 };
+            trk.audioEl.currentTime = row.musicFromSec || 0;
+            trk.audioEl.volume = state.bgmVolume ?? 0.75;
+            trk.audioEl.play().catch(() => {});
+            showToast(`▶️ تشغيل الخانة #${rIdx + 1} (${trk.label}: من ${formatBgmTime(row.musicFromSec)} إلى ${formatBgmTime(row.musicToSec)})`);
+          });
+
+          tbody.appendChild(tr);
+        });
+
+        if (footerEl) {
+          if (state.bgmTableRows.length === 1 && state.bgmTableRows[0].toSceneIdx >= totalScenes - 1) {
+            footerEl.textContent = `🧠✅ ذكاء التطبيق: تم جمع جميع المشاهد (من ${getArabicSceneName(0)} إلى ${getArabicSceneName(totalScenes - 1)}) في الخانة الأولى بالكامل! (إذا أردت تقسيمها لعدة خانات غيّر "إلى المشهد" في الخانة الأولى وسيفتح التطبيق خانة جديدة تلقائياً).`;
+          } else {
+            footerEl.textContent = `📊 الجدول يغطي ${state.bgmTableRows.length} خانات حتى ${getArabicSceneName(totalScenes - 1)} — يقطع التطبيق الثواني المحددة تلقائياً لكل خانة عند التشغيل والتحميل!`;
+          }
+        }
+      }
 
       btnPickBgmFile?.addEventListener('click', () => {
+        bgmFileInput?.click();
+      });
+
+      btnAddAnotherBgmTrack?.addEventListener('click', () => {
+        if (state.bgmTracks.length >= 3) {
+          showToast('⚠️ الحد الأقصى هو 3 أغاني فقط (موسيقى 1، موسيقى 2، موسيقى 3)!');
+          return;
+        }
         bgmFileInput?.click();
       });
 
       bgmFileInput?.addEventListener('change', e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        if (state.bgmAudio) {
-          try { state.bgmAudio.pause(); } catch (err) {}
-        }
-        if (state.bgmUrl) {
-          try { URL.revokeObjectURL(state.bgmUrl); } catch (err) {}
-        }
         const url = URL.createObjectURL(file);
         const audio = new Audio(url);
         audio.loop = true;
-        audio.volume = state.bgmVolume;
+        audio.volume = state.bgmVolume ?? 0.75;
+
+        let slotIdx = state.bgmTracks.length;
+        if (slotIdx >= 3) {
+          // إذا وصل للحد الأقصى (3 أغاني)، نستبدل الأغنية المختارة حالياً
+          slotIdx = state.activeBgmTrackIdx || 0;
+          const oldTrk = state.bgmTracks[slotIdx];
+          if (oldTrk && oldTrk.audioEl) {
+            try { oldTrk.audioEl.pause(); } catch (err) {}
+          }
+        }
+
+        const newTrack = {
+          id: 'trk_' + Date.now() + '_' + slotIdx,
+          label: `موسيقى ${slotIdx + 1}`,
+          name: file.name,
+          url,
+          audioEl: audio,
+          duration: 150,
+          trimStart: 0,
+          trimEnd: 150
+        };
+        state.bgmTracks[slotIdx] = newTrack;
+        state.activeBgmTrackIdx = slotIdx;
         state.bgmAudio = audio;
         state.bgmUrl = url;
         state.bgmLoaded = true;
         state.bgmFileName = file.name;
-        state.bgmStartOffset = 0;
-        state.bgmMediaSource = null;
 
-        document.getElementById('bgmFileNameLabel').textContent = file.name;
-        document.getElementById('bgmBtnLabel').textContent = '🎵 تغيير الموسيقى';
-        // إظهار شريط وزن الموسيقى فقط بعد إضافة الموسيقى!
+        document.getElementById('bgmBtnLabel').textContent = `🎵 الموسيقى (${state.bgmTracks.length}/3)`;
         bgmSyncBar?.classList.remove('hidden');
         bgmSyncBar?.classList.add('flex');
+        document.getElementById('bgmPrimitiveTrimDesigner')?.classList.remove('hidden');
 
         audio.addEventListener('loadedmetadata', () => {
-          const dur = audio.duration || 100;
-          if (bgmOffsetSlider) {
-            bgmOffsetSlider.max = String(dur.toFixed(1));
-            bgmOffsetSlider.value = '0';
+          const dur = Number((audio.duration || 150).toFixed(1));
+          newTrack.duration = dur;
+          const filmSec = getTotalFilmDurationSec();
+          newTrack.trimStart = 0;
+          // افتراضياً نضع مؤشر نهاية القص على طول الفيلم إذا كانت الموسيقى أطول من الفيلم ليرى المستخدم الزيادة المقصوصة فوراً!
+          newTrack.trimEnd = dur > filmSec ? filmSec : dur;
+          document.getElementById('bgmTimeStatusBadge').textContent = `00:00:00 / ${formatBgmTime(dur)}`;
+          renderBgmTracksPillsUI();
+          refreshPrimitiveTrimDesignerUI();
+          if (state.bgmTableRows.length > 0) {
+            renderBgmSmartTableUI();
           }
-          if (bgmLiveProgressSlider) {
-            bgmLiveProgressSlider.max = String(dur.toFixed(1));
-            bgmLiveProgressSlider.value = '0';
-          }
-          document.getElementById('bgmOffsetValueLabel').textContent = `تبدأ الموسيقى من: 00:00 (طول المقطع ${formatBgmTime(dur)})`;
-          document.getElementById('bgmTimeStatusBadge').textContent = `00:00 / ${formatBgmTime(dur)}`;
-          initDefaultBgmSceneCuts(dur);
-          restartScenePlayback();
-          showToast('🎵 تمت إضافة الموسيقى وتفعيل أداة تقطيع الموسيقى للمشاهد (مشهد أول / مشهد ثاني)!');
+          showToast(`🎵 تمت إضافة (${newTrack.label}: ${file.name}) — قُص الزيادة من الشريط ثم اضغط علامة صح ✓!`);
         });
-      });
-
-      const arabicSceneOrdinalNames = ['المشهد الأول', 'المشهد الثاني', 'المشهد الثالث', 'المشهد الرابع', 'المشهد الخامس', 'المشهد السادس', 'المشهد السابع', 'المشهد الثامن'];
-      state.bgmSceneCuts = state.bgmSceneCuts || [];
-
-      function initDefaultBgmSceneCuts(totalDur) {
-        const dur = Math.max(4, Number(totalDur) || 30);
-        const half = Number((dur * 0.5).toFixed(1));
-        const midEvIdx = Math.max(1, Math.floor((state.timeline.length || 2) * 0.5));
-        state.bgmSceneCuts = [
-          { id: 'cut_1', sceneNum: 1, name: 'مشهد أول', startSec: 0, endSec: half, triggerEventIndex: 0 },
-          { id: 'cut_2', sceneNum: 2, name: 'مشهد ثاني', startSec: half, endSec: Number(dur.toFixed(1)), triggerEventIndex: midEvIdx }
-        ];
-        renderBgmSceneCutsUI();
-      }
-
-      function renderBgmSceneCutsUI() {
-        const container = document.getElementById('bgmSceneCutsList');
-        if (!container) return;
-        container.innerHTML = '';
-        const dur = (state.bgmAudio && state.bgmAudio.duration) ? Number(state.bgmAudio.duration.toFixed(1)) : 120;
-        const timelineLen = Math.max(1, (state.timeline && state.timeline.length) || 1);
-
-        (state.bgmSceneCuts || []).forEach((cut, idx) => {
-          cut.sceneNum = idx + 1;
-          cut.name = arabicSceneOrdinalNames[idx] || `المشهد ${idx + 1}`;
-          const card = document.createElement('div');
-          card.className = 'p-2.5 rounded-xl bg-slate-900 border border-slate-700 flex flex-col gap-2';
-
-          let shotOptionsHtml = '';
-          for (let s = 0; s < timelineLen; s++) {
-            const evTitle = (state.timeline[s] && state.timeline[s].title) ? state.timeline[s].title.slice(0, 26) : `اللقطة ${s + 1}`;
-            const selAttr = (cut.triggerEventIndex === s) ? 'selected' : '';
-            shotOptionsHtml += `<option value="${s}" ${selAttr}>اللقطة ${s + 1}: ${evTitle}</option>`;
-          }
-
-          card.innerHTML = `
-            <div class="flex items-center justify-between gap-1">
-              <span class="px-2 py-0.5 rounded-lg bg-purple-600/30 border border-purple-400/40 text-purple-200 text-[11px] font-black">🎬 ${cut.name}</span>
-              <div class="flex items-center gap-1">
-                <button type="button" class="btn-play-cut touch-btn px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-black">▶️ استماع</button>
-                ${state.bgmSceneCuts.length > 1 ? '<button type="button" class="btn-del-cut touch-btn px-2 py-0.5 rounded bg-rose-600/30 text-rose-300 text-[10px] font-black">🗑️</button>' : ''}
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5 text-[10px]">
-              <div class="bg-slate-950 p-1.5 rounded-lg border border-slate-800 flex flex-col gap-1">
-                <div class="flex items-center justify-between">
-                  <span class="text-slate-400 font-bold">من (ثانية):</span>
-                  <button type="button" class="btn-set-start-now text-cyan-300 font-black">📍 من الحالي</button>
-                </div>
-                <input type="number" step="0.1" min="0" max="${dur}" value="${cut.startSec}" class="inp-cut-start w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-xs font-black text-emerald-300">
-              </div>
-              <div class="bg-slate-950 p-1.5 rounded-lg border border-slate-800 flex flex-col gap-1">
-                <div class="flex items-center justify-between">
-                  <span class="text-slate-400 font-bold">إلى (ثانية):</span>
-                  <button type="button" class="btn-set-end-now text-amber-300 font-black">✂️ إلى الحالي</button>
-                </div>
-                <input type="number" step="0.1" min="0" max="${dur}" value="${cut.endSec}" class="inp-cut-end w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-xs font-black text-amber-300">
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 text-[10px]">
-              <span class="text-slate-400 font-bold shrink-0">يبدأ مع:</span>
-              <select class="sel-cut-trigger w-full bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10px] font-bold text-cyan-300">
-                ${shotOptionsHtml}
-              </select>
-            </div>
-          `;
-
-          card.querySelector('.inp-cut-start')?.addEventListener('change', e => {
-            cut.startSec = Math.max(0, parseFloat(e.target.value) || 0);
-            if (idx === 0) state.bgmStartOffset = cut.startSec;
-          });
-          card.querySelector('.inp-cut-end')?.addEventListener('change', e => {
-            cut.endSec = Math.max(cut.startSec + 0.5, parseFloat(e.target.value) || dur);
-          });
-          card.querySelector('.sel-cut-trigger')?.addEventListener('change', e => {
-            cut.triggerEventIndex = parseInt(e.target.value || '0', 10);
-          });
-          card.querySelector('.btn-set-start-now')?.addEventListener('click', () => {
-            if (!state.bgmAudio) return;
-            cut.startSec = Number((state.bgmAudio.currentTime || 0).toFixed(1));
-            renderBgmSceneCutsUI();
-            showToast(`📍 تم ضبط بداية ${cut.name} عند ${formatBgmTime(cut.startSec)}`);
-          });
-          card.querySelector('.btn-set-end-now')?.addEventListener('click', () => {
-            if (!state.bgmAudio) return;
-            cut.endSec = Math.max(cut.startSec + 0.5, Number((state.bgmAudio.currentTime || 0).toFixed(1)));
-            renderBgmSceneCutsUI();
-            showToast(`✂️ تم ضبط نهاية ${cut.name} عند ${formatBgmTime(cut.endSec)}`);
-          });
-          card.querySelector('.btn-play-cut')?.addEventListener('click', () => {
-            if (!state.bgmAudio) return;
-            state._activeBgmCut = cut;
-            state.bgmAudio.currentTime = cut.startSec || 0;
-            state.bgmAudio.play().catch(() => {});
-            showToast(`▶️ تشغيل موسيقى ${cut.name} (${formatBgmTime(cut.startSec)} - ${formatBgmTime(cut.endSec)})`);
-          });
-          card.querySelector('.btn-del-cut')?.addEventListener('click', () => {
-            state.bgmSceneCuts.splice(idx, 1);
-            renderBgmSceneCutsUI();
-          });
-
-          container.appendChild(card);
-        });
-      }
-
-      document.getElementById('btnAddBgmSceneCut')?.addEventListener('click', () => {
-        const dur = (state.bgmAudio && state.bgmAudio.duration) ? Number(state.bgmAudio.duration.toFixed(1)) : 60;
-        const lastCut = state.bgmSceneCuts[state.bgmSceneCuts.length - 1];
-        const nextStart = lastCut ? Math.min(dur - 1, lastCut.endSec) : 0;
-        const nextEnd = Math.max(nextStart + 5, dur);
-        const nextIdx = state.bgmSceneCuts.length + 1;
-        const nextTrig = Math.min(Math.max(0, (state.timeline.length || 1) - 1), state.bgmSceneCuts.length);
-        state.bgmSceneCuts.push({
-          id: 'cut_' + Date.now() + '_' + nextIdx,
-          sceneNum: nextIdx,
-          name: arabicSceneOrdinalNames[nextIdx - 1] || `المشهد ${nextIdx}`,
-          startSec: Number(nextStart.toFixed(1)),
-          endSec: Number(nextEnd.toFixed(1)),
-          triggerEventIndex: nextTrig
-        });
-        renderBgmSceneCutsUI();
-        showToast(`➕ تمت إضافة قطعة موسيقى لـ (${arabicSceneOrdinalNames[nextIdx - 1] || 'المشهد ' + nextIdx})`);
-      });
-
-      document.getElementById('btnSplitBgmAtCurrentTime')?.addEventListener('click', () => {
-        if (!state.bgmAudio) return;
-        const curT = Number((state.bgmAudio.currentTime || 0).toFixed(1));
-        const dur = Number((state.bgmAudio.duration || 60).toFixed(1));
-        if (state.bgmSceneCuts.length === 0) {
-          initDefaultBgmSceneCuts(dur);
-        }
-        const lastCut = state.bgmSceneCuts[state.bgmSceneCuts.length - 1];
-        if (lastCut && curT > lastCut.startSec + 0.5) {
-          lastCut.endSec = curT;
-        }
-        const nextIdx = state.bgmSceneCuts.length + 1;
-        const nextTrig = Math.min(Math.max(0, (state.timeline.length || 1) - 1), state.bgmSceneCuts.length);
-        state.bgmSceneCuts.push({
-          id: 'cut_' + Date.now() + '_' + nextIdx,
-          sceneNum: nextIdx,
-          name: arabicSceneOrdinalNames[nextIdx - 1] || `المشهد ${nextIdx}`,
-          startSec: curT,
-          endSec: dur,
-          triggerEventIndex: nextTrig
-        });
-        renderBgmSceneCutsUI();
-        showToast(`✂️ تم قطع الموسيقى عند ${formatBgmTime(curT)} وإنشاء (${arabicSceneOrdinalNames[nextIdx - 1] || 'المشهد ' + nextIdx})!`);
-      });
-
-      bgmOffsetSlider?.addEventListener('input', e => {
-        const val = parseFloat(e.target.value) || 0;
-        state.bgmStartOffset = val;
-        const dur = (state.bgmAudio && state.bgmAudio.duration) ? state.bgmAudio.duration : 0;
-        document.getElementById('bgmOffsetValueLabel').textContent = `تبدأ الموسيقى من: ${formatBgmTime(val)} / ${formatBgmTime(dur)}`;
-        if (state.bgmAudio) {
-          const targetT = Math.min(dur || val, val + (state.isPlaying ? (state.sceneTotalElapsed || 0) : 0));
-          state.bgmAudio.currentTime = targetT;
-          if (bgmLiveProgressSlider) bgmLiveProgressSlider.value = String(targetT.toFixed(1));
-        }
-      });
-
-      bgmOffsetSlider?.addEventListener('change', () => {
-        // إعادة تشغيل المشهد من البداية مع نقطة بداية الموسيقى الجديدة لوزن اللقطة بدقة!
-        restartScenePlayback();
-        showToast(`🎚️ تم وزن بداية الموسيقى عند الثانية ${formatBgmTime(state.bgmStartOffset)} مع بداية المشهد!`);
-      });
-
-      bgmLiveProgressSlider?.addEventListener('input', e => {
-        const val = parseFloat(e.target.value) || 0;
-        if (state.bgmAudio) {
-          state.bgmAudio.currentTime = val;
-          // تحديث نقطة وزن البداية تلقائياً فرقاً عن زمن المشهد الحالي
-          state.bgmStartOffset = Math.max(0, val - (state.sceneTotalElapsed || 0));
-          if (bgmOffsetSlider) bgmOffsetSlider.value = String(state.bgmStartOffset.toFixed(1));
-          const dur = state.bgmAudio.duration || 0;
-          document.getElementById('bgmOffsetValueLabel').textContent = `تبدأ الموسيقى من: ${formatBgmTime(state.bgmStartOffset)} / ${formatBgmTime(dur)}`;
-        }
+        e.target.value = '';
       });
 
       bgmVolumeSlider?.addEventListener('input', e => {
         const vol = parseFloat(e.target.value);
         state.bgmVolume = isNaN(vol) ? 0.75 : vol;
-        if (state.bgmAudio) state.bgmAudio.volume = state.bgmVolume;
+        state.bgmTracks.forEach(t => { if (t && t.audioEl) t.audioEl.volume = state.bgmVolume; });
         const lbl = document.getElementById('bgmVolumeLabel');
         if (lbl) lbl.textContent = `${Math.round(state.bgmVolume * 100)}%`;
       });
 
       document.getElementById('btnBgmPreviewPlay')?.addEventListener('click', () => {
-        if (!state.bgmAudio) return;
+        const trk = state.bgmTracks[state.activeBgmTrackIdx] || state.bgmTracks[0];
+        if (!trk || !trk.audioEl) return;
         const btn = document.getElementById('btnBgmPreviewPlay');
-        if (state.bgmAudio.paused) {
-          state.bgmAudio.play().catch(() => {});
-          if (btn) btn.textContent = '⏸️ إيقاف الموسيقى';
+        if (trk.audioEl.paused) {
+          state.bgmTracks.forEach(t => { if (t !== trk && t.audioEl) try { t.audioEl.pause(); } catch (e) {} });
+          state.bgmAudio = trk.audioEl;
+          state._activeBgmCut = { id: 'preview_trim', startSec: trk.trimStart || 0, endSec: trk.trimEnd || trk.duration || 150 };
+          trk.audioEl.currentTime = trk.trimStart || 0;
+          trk.audioEl.play().catch(() => {});
+          if (btn) btn.textContent = '⏸️ إيقاف';
         } else {
-          state.bgmAudio.pause();
+          trk.audioEl.pause();
           if (btn) btn.textContent = '▶️ استماع';
         }
       });
 
       document.getElementById('btnRemoveBgm')?.addEventListener('click', () => {
-        if (state.bgmAudio) {
-          try { state.bgmAudio.pause(); } catch (err) {}
-          state.bgmAudio = null;
-        }
+        state.bgmTracks.forEach(t => {
+          if (t && t.audioEl) {
+            try { t.audioEl.pause(); } catch (e) {}
+          }
+        });
+        state.bgmTracks = [];
+        state.bgmTableRows = [];
+        state.bgmAudio = null;
         state.bgmLoaded = false;
         state.bgmStartOffset = 0;
         if (bgmFileInput) bgmFileInput.value = '';
-        document.getElementById('bgmBtnLabel').textContent = '🎵 إضافة موسيقى';
-        // إخفاء شريط الموسيقى عند إزالة الموسيقى
+        document.getElementById('bgmBtnLabel').textContent = '🎵 إضافة موسيقى للمشهد';
         bgmSyncBar?.classList.add('hidden');
         bgmSyncBar?.classList.remove('flex');
-        showToast('✖ تمت إزالة الموسيقى وإخفاء شريط المزامنة');
+        showToast('✖ تمت إزالة جميع الأغاني وإخفاء مصمم الموسيقى');
       });
 
       document.getElementById('btnRecordVideo')?.addEventListener('click', () => {
@@ -14534,14 +14918,18 @@
               state._keepAliveOsc = silentSrc;
             } catch (e) {}
 
-            // 3. ربط الموسيقى الخلفية (إن وجدت) بنفس مسار التسجيل الموحد
-            if (state.bgmLoaded && state.bgmAudio && !state.bgmAudio._routedToStudioGraph) {
-              try {
-                const bgmNode = recAudioCtx.createMediaElementSource(state.bgmAudio);
-                bgmNode.connect(recAudioCtx.destination);
-                if (recAudioDest) bgmNode.connect(recAudioDest);
-                state.bgmAudio._routedToStudioGraph = true;
-              } catch (bgmErr) {}
+            // 3. ربط جميع الأغاني المضافة (حتى 3 أغاني: موسيقى 1، موسيقى 2، موسيقى 3) بمسار تسجيل الفيديو الموحد!
+            if (Array.isArray(state.bgmTracks)) {
+              state.bgmTracks.forEach(trk => {
+                if (trk && trk.audioEl && !trk.audioEl._routedToStudioGraph) {
+                  try {
+                    const bgmNode = recAudioCtx.createMediaElementSource(trk.audioEl);
+                    bgmNode.connect(recAudioCtx.destination);
+                    if (recAudioDest) bgmNode.connect(recAudioDest);
+                    trk.audioEl._routedToStudioGraph = true;
+                  } catch (bgmErr) {}
+                }
+              });
             }
 
             const canvasStream = canvas.captureStream(fps);
