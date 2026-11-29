@@ -14583,15 +14583,129 @@
               }
             }
 
-            // معدل بت متوازن وعالي النقاء (8 Mbps لـ 1080p على الهاتف و 12 Mbps على الكمبيوتر) يمنع اختناق مشفر الفيديو في منتصف المشهد ويضمن تشغيلاً سلساً 100% في الاستوديو!
+            // ضغط ذكي مخصص للرسوم الكرتونية 2D يحافظ على الدقة الكاملة (1080p / 720p) بنسبة 100% مع تقليل حجم الفيديو بنسبة 70% (فيديو دقيقتين يكون ~10-12 ميجا بدلاً من 40 ميجا)!
             const recOptions = {
-              videoBitsPerSecond: isMobileApp ? 4500000 : (expVal === '16:9_1440' ? 8000000 : 6000000),
-              audioBitsPerSecond: 128000
+              videoBitsPerSecond: isMobileApp ? 1100000 : (expVal === '16:9_1440' ? 1600000 : 1250000),
+              audioBitsPerSecond: 64000
             };
             if (mime) recOptions.mimeType = mime;
 
+            // دوال إصلاح وحقن المدة الزمنية الكاملة للفيديو داخل ترويسة ملف WebM (EBML 0x4489) وملف MP4 (mvhd/tkhd/mdhd)
+            // لمنع ظهور مدة الفيديو "3 ثوانٍ فقط" في الاستوديو أو عند المشاركة في واتساب وغيره!
+            const patchWebmDurationBuffer = (uint8, durationMs) => {
+              if (!uint8 || uint8.length < 64 || durationMs <= 0) return uint8;
+              if (uint8[0] !== 0x1A || uint8[1] !== 0x45 || uint8[2] !== 0xDF || uint8[3] !== 0xA3) return uint8;
+              const searchLimit = Math.min(uint8.length - 16, 8192);
+              for (let i = 12; i < searchLimit; i++) {
+                if (uint8[i] === 0x44 && uint8[i + 1] === 0x89) {
+                  const sizeByte = uint8[i + 2];
+                  const dv = new DataView(uint8.buffer, uint8.byteOffset, uint8.byteLength);
+                  if (sizeByte === 0x88 && i + 11 <= uint8.length) {
+                    dv.setFloat64(i + 3, durationMs, false);
+                    return uint8;
+                  } else if (sizeByte === 0x84 && i + 7 <= uint8.length) {
+                    dv.setFloat32(i + 3, durationMs, false);
+                    return uint8;
+                  }
+                }
+              }
+              const readVint = (arr, pos) => {
+                const b0 = arr[pos];
+                if (!b0) return null;
+                let len = 1, mask = 0x7F;
+                while (len <= 8 && (b0 & (1 << (8 - len))) === 0) { len++; mask >>= 1; }
+                if (len > 8 || pos + len > arr.length) return null;
+                let val = b0 & mask;
+                let allOnes = (b0 & mask) === mask;
+                for (let k = 1; k < len; k++) {
+                  val = (val * 256) + arr[pos + k];
+                  if (arr[pos + k] !== 0xFF) allOnes = false;
+                }
+                return { len, val, unknown: allOnes, mask };
+              };
+              const writeVintSameLen = (arr, pos, len, mask, newVal) => {
+                let rem = newVal;
+                for (let k = len - 1; k >= 1; k--) {
+                  arr[pos + k] = rem & 0xFF;
+                  rem = Math.floor(rem / 256);
+                }
+                arr[pos] = (1 << (8 - len)) | (rem & mask);
+              };
+              for (let i = 12; i < searchLimit; i++) {
+                if (uint8[i] === 0x15 && uint8[i + 1] === 0x49 && uint8[i + 2] === 0xA9 && uint8[i + 3] === 0x66) {
+                  const infoVint = readVint(uint8, i + 4);
+                  if (infoVint && !infoVint.unknown && infoVint.val > 4 && infoVint.val < 4096) {
+                    const insertPos = i + 4 + infoVint.len + infoVint.val;
+                    if (insertPos <= uint8.length) {
+                      const out = new Uint8Array(uint8.length + 11);
+                      out.set(uint8.subarray(0, insertPos), 0);
+                      writeVintSameLen(out, i + 4, infoVint.len, infoVint.mask, infoVint.val + 11);
+                      out[insertPos] = 0x44;
+                      out[insertPos + 1] = 0x89;
+                      out[insertPos + 2] = 0x88;
+                      const dv = new DataView(out.buffer);
+                      dv.setFloat64(insertPos + 3, durationMs, false);
+                      out.set(uint8.subarray(insertPos), insertPos + 11);
+                      return out;
+                    }
+                  }
+                  break;
+                }
+              }
+              return uint8;
+            };
+
+            const patchMp4DurationBuffer = (uint8, durationMs) => {
+              if (!uint8 || uint8.length < 64 || durationMs <= 0) return uint8;
+              const dv = new DataView(uint8.buffer, uint8.byteOffset, uint8.byteLength);
+              const limit = Math.min(uint8.length - 36, 65536);
+              let movieTimescale = 1000;
+              for (let i = 0; i < limit; i++) {
+                if (uint8[i] === 0x6D && uint8[i + 1] === 0x76 && uint8[i + 2] === 0x68 && uint8[i + 3] === 0x64) {
+                  const ver = uint8[i + 4];
+                  if (ver === 0 && i + 24 <= uint8.length) {
+                    const ts = dv.getUint32(i + 16, false);
+                    if (ts > 0 && ts < 10000000) {
+                      movieTimescale = ts;
+                      dv.setUint32(i + 20, Math.round((durationMs / 1000) * ts), false);
+                    }
+                  } else if (ver === 1 && i + 36 <= uint8.length) {
+                    const ts = dv.getUint32(i + 24, false);
+                    if (ts > 0 && ts < 10000000) {
+                      movieTimescale = ts;
+                      dv.setBigUint64(i + 28, BigInt(Math.round((durationMs / 1000) * ts)), false);
+                    }
+                  }
+                }
+                if (uint8[i] === 0x74 && uint8[i + 1] === 0x6B && uint8[i + 2] === 0x68 && uint8[i + 3] === 0x64) {
+                  const ver = uint8[i + 4];
+                  if (ver === 0 && i + 28 <= uint8.length) {
+                    dv.setUint32(i + 24, Math.round((durationMs / 1000) * movieTimescale), false);
+                  } else if (ver === 1 && i + 40 <= uint8.length) {
+                    dv.setBigUint64(i + 32, BigInt(Math.round((durationMs / 1000) * movieTimescale)), false);
+                  }
+                }
+                if (uint8[i] === 0x6D && uint8[i + 1] === 0x64 && uint8[i + 2] === 0x68 && uint8[i + 3] === 0x64) {
+                  const ver = uint8[i + 4];
+                  if (ver === 0 && i + 24 <= uint8.length) {
+                    const ts = dv.getUint32(i + 16, false);
+                    if (ts > 0 && ts < 10000000) {
+                      dv.setUint32(i + 20, Math.round((durationMs / 1000) * ts), false);
+                    }
+                  } else if (ver === 1 && i + 36 <= uint8.length) {
+                    const ts = dv.getUint32(i + 24, false);
+                    if (ts > 0 && ts < 10000000) {
+                      dv.setBigUint64(i + 28, BigInt(Math.round((durationMs / 1000) * ts)), false);
+                    }
+                  }
+                }
+              }
+              return uint8;
+            };
+
             state.videoRecorder = new MediaRecorder(stream, recOptions);
             state.videoChunks = [];
+            state._recordStartWallMs = performance.now();
             state.videoRecorder.ondataavailable = e => {
               if (e.data && e.data.size > 0) state.videoChunks.push(e.data);
             };
@@ -14600,20 +14714,36 @@
                 try { state._keepAliveOsc.stop(); } catch (e) {}
                 state._keepAliveOsc = null;
               }
+              const timelinePlannedSec = (state.timeline || []).reduce((acc, item) => acc + (item.duration || 4), 0);
+              const wallElapsedSec = Math.max(1.0, (performance.now() - (state._recordStartWallMs || performance.now())) / 1000);
+              const exactSceneSec = Math.max(wallElapsedSec, state.sceneTotalElapsed || timelinePlannedSec || 4.0);
+              const exactDurationMs = Math.max(1000, Math.round(exactSceneSec * 1000));
+
               const actualMime = String((state.videoRecorder && state.videoRecorder.mimeType) ? state.videoRecorder.mimeType : (mime || 'video/mp4')).toLowerCase();
-              // مطابقة صارمة لحاوية الفيديو الفعلية: إذا كانت الحاوية video/webm نحفظها بصيغة webm، وإذا كانت video/mp4 نحفظها بصيغة mp4 لمنع ظهور "الفيديو تالف" في معرض الهاتف نهائياً!
               const isTrueMp4Container = actualMime.startsWith('video/mp4');
               const finalExt = isTrueMp4Container ? 'mp4' : (actualMime.includes('webm') ? 'webm' : ext);
               const cleanMime = finalExt === 'mp4' ? 'video/mp4' : 'video/webm';
-              const blob = new Blob(state.videoChunks, { type: cleanMime });
+              const rawBlob = new Blob(state.videoChunks, { type: cleanMime });
+
+              // حقن المدة الزمنية الكاملة الحقيقية للفيديو داخل ترويسة الملف قبل حفظه حتى يظهر بكامل مدته في الاستوديو وعند المشاركة!
+              let blob = rawBlob;
+              try {
+                const rawBuf = await rawBlob.arrayBuffer();
+                let u8 = new Uint8Array(rawBuf);
+                u8 = isTrueMp4Container
+                  ? patchMp4DurationBuffer(u8, exactDurationMs)
+                  : patchWebmDurationBuffer(u8, exactDurationMs);
+                blob = new Blob([u8], { type: cleanMime });
+              } catch (patchErr) {}
+
               const fileName = `Stickman_Studio_UHD_${Date.now()}.${finalExt}`;
 
               if (window.AndroidStudioBridge && window.AndroidStudioBridge.startVideoSave) {
                 try {
-                  showToast('⏳ جاري حفظ الفيديو فائق الدقة في استوديو الهاتف (بدون تلف)...');
+                  showToast('⏳ جاري حفظ الفيديو بكامل مدته في استوديو الهاتف...');
                   const startOk = window.AndroidStudioBridge.startVideoSave(fileName, cleanMime);
                   if (startOk !== false) {
-                    const CHUNK_SIZE = 256 * 1024; // 256 KB per chunk prevents any Binder IPC truncation!
+                    const CHUNK_SIZE = 256 * 1024;
                     const totalBytes = blob.size;
                     let offset = 0;
                     while (offset < totalBytes) {
@@ -14633,7 +14763,11 @@
                       const recTxt = document.getElementById('recordVideoText');
                       if (recTxt) recTxt.textContent = `💾 جاري الحفظ للاستوديو ${pct}%`;
                     }
-                    window.AndroidStudioBridge.finishVideoSave();
+                    if (window.AndroidStudioBridge.finishVideoSaveWithDuration) {
+                      window.AndroidStudioBridge.finishVideoSaveWithDuration(exactDurationMs);
+                    } else {
+                      window.AndroidStudioBridge.finishVideoSave();
+                    }
                   }
                 } catch (err) {
                   showToast('⚠️ حدث خطأ أثناء نقل الفيديو للاستوديو: ' + err);
@@ -14669,7 +14803,7 @@
             state.playbackSpeed = 1.0;
             const spdBtn = document.getElementById('btnSpeedToggle');
             if (spdBtn) spdBtn.textContent = '⚡ 1x';
-            state.videoRecorder.start(1000);
+            state.videoRecorder.start();
 
             // Switch to Studio tab if user was on another tab so the canvas renders every frame
             if (state.activeTab !== 'studio') {

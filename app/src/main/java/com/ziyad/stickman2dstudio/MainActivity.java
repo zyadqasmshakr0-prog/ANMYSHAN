@@ -4,7 +4,12 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.media.MediaCodec;
+import android.media.MediaExtractor;
+import android.media.MediaFormat;
+import android.media.MediaMuxer;
 import android.media.MediaScannerConnection;
+import java.nio.ByteBuffer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -192,8 +197,94 @@ public class MainActivity extends Activity {
             }
         }
 
+        private File tryRemuxToStandardMp4(File srcFile) {
+            File remuxFile = new File(getCacheDir(), "remux_" + System.currentTimeMillis() + ".mp4");
+            MediaExtractor extractor = new MediaExtractor();
+            MediaMuxer muxer = null;
+            try {
+                extractor.setDataSource(srcFile.getAbsolutePath());
+                int trackCount = extractor.getTrackCount();
+                if (trackCount <= 0) return null;
+                int videoTrackIdx = -1;
+                int audioTrackIdx = -1;
+                int muxVideoTrack = -1;
+                int muxAudioTrack = -1;
+
+                muxer = new MediaMuxer(remuxFile.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+                for (int i = 0; i < trackCount; i++) {
+                    MediaFormat fmt = extractor.getTrackFormat(i);
+                    String mime = fmt.getString(MediaFormat.KEY_MIME);
+                    if (mime == null) continue;
+                    if (mime.startsWith("video/") && videoTrackIdx == -1) {
+                        if (!mime.equals("video/avc") && !mime.equals("video/hevc") && !mime.equals("video/mp4v-es")) {
+                            muxer.release();
+                            extractor.release();
+                            remuxFile.delete();
+                            return null;
+                        }
+                        videoTrackIdx = i;
+                        muxVideoTrack = muxer.addTrack(fmt);
+                    } else if (mime.startsWith("audio/") && audioTrackIdx == -1 && mime.equals("audio/mp4a-latm")) {
+                        audioTrackIdx = i;
+                        muxAudioTrack = muxer.addTrack(fmt);
+                    }
+                }
+                if (videoTrackIdx == -1) {
+                    muxer.release();
+                    extractor.release();
+                    remuxFile.delete();
+                    return null;
+                }
+                muxer.start();
+                ByteBuffer buffer = ByteBuffer.allocate(512 * 1024);
+                MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
+
+                int[] srcTracks = (audioTrackIdx != -1) ? new int[]{videoTrackIdx, audioTrackIdx} : new int[]{videoTrackIdx};
+                int[] dstTracks = (audioTrackIdx != -1) ? new int[]{muxVideoTrack, muxAudioTrack} : new int[]{muxVideoTrack};
+
+                for (int t = 0; t < srcTracks.length; t++) {
+                    int sTrack = srcTracks[t];
+                    int dTrack = dstTracks[t];
+                    extractor.selectTrack(sTrack);
+                    extractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC);
+                    long lastPtsUs = -1;
+                    while (true) {
+                        info.offset = 0;
+                        info.size = extractor.readSampleData(buffer, 0);
+                        if (info.size < 0) break;
+                        long pts = extractor.getSampleTime();
+                        if (pts < 0) pts = 0;
+                        if (pts <= lastPtsUs) pts = lastPtsUs + 1000;
+                        lastPtsUs = pts;
+                        info.presentationTimeUs = pts;
+                        info.flags = extractor.getSampleFlags();
+                        muxer.writeSampleData(dTrack, buffer, info);
+                        extractor.advance();
+                    }
+                    extractor.unselectTrack(sTrack);
+                }
+                muxer.stop();
+                muxer.release();
+                muxer = null;
+                extractor.release();
+                if (remuxFile.exists() && remuxFile.length() > 4096) {
+                    return remuxFile;
+                }
+            } catch (Exception e) {
+                try { if (muxer != null) muxer.release(); } catch (Exception ignored) {}
+                try { extractor.release(); } catch (Exception ignored) {}
+                try { remuxFile.delete(); } catch (Exception ignored) {}
+            }
+            return null;
+        }
+
         @JavascriptInterface
         public synchronized void finishVideoSave() {
+            finishVideoSaveWithDuration(0L);
+        }
+
+        @JavascriptInterface
+        public synchronized void finishVideoSaveWithDuration(long durationMs) {
             try {
                 if (pendingOutStream != null) {
                     pendingOutStream.flush();
@@ -205,21 +296,30 @@ public class MainActivity extends Activity {
                     return;
                 }
 
-                final long totalBytes = pendingTempFile.length();
-                final String finalName = pendingFileName;
-                final String finalMime = pendingMimeType;
+                // إذا كان الكودك H.264 نعيد تغليفه (Remux) عبر MediaMuxer الأصلي للأندرويد لبناء جدول الفهرس الكامل (moov/stbl)؛
+                // أما إذا كان WebM فقد تم حقن مدة الفيديو الكاملة (0x4489 Duration) في ترويسته مسبقاً!
+                File remuxedMp4 = tryRemuxToStandardMp4(pendingTempFile);
+                File sourceToSave = (remuxedMp4 != null && remuxedMp4.exists()) ? remuxedMp4 : pendingTempFile;
+                final long totalBytes = sourceToSave.length();
+                final String finalName = (remuxedMp4 != null)
+                        ? pendingFileName.replaceAll("\.webm$", ".mp4")
+                        : pendingFileName;
+                final String finalMime = (remuxedMp4 != null) ? "video/mp4" : pendingMimeType;
+                final long safeDurationMs = (durationMs > 500) ? durationMs : 10000L;
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     ContentValues values = new ContentValues();
                     values.put(MediaStore.Video.Media.DISPLAY_NAME, finalName);
                     values.put(MediaStore.Video.Media.MIME_TYPE, finalMime);
+                    values.put(MediaStore.Video.Media.DURATION, safeDurationMs);
+                    values.put(MediaStore.Video.Media.DATE_TAKEN, System.currentTimeMillis());
                     values.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/StickmanStudio");
                     values.put(MediaStore.Video.Media.IS_PENDING, 1);
 
                     Uri uri = getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values);
                     if (uri != null) {
                         try (OutputStream os = getContentResolver().openOutputStream(uri);
-                             FileInputStream fis = new FileInputStream(pendingTempFile)) {
+                             FileInputStream fis = new FileInputStream(sourceToSave)) {
                             if (os != null) {
                                 byte[] buf = new byte[65536];
                                 int r;
@@ -230,6 +330,7 @@ public class MainActivity extends Activity {
                             }
                         }
                         ContentValues doneValues = new ContentValues();
+                        doneValues.put(MediaStore.Video.Media.DURATION, safeDurationMs);
                         doneValues.put(MediaStore.Video.Media.IS_PENDING, 0);
                         getContentResolver().update(uri, doneValues, null, null);
                     }
@@ -238,7 +339,7 @@ public class MainActivity extends Activity {
                     if (!moviesDir.exists()) moviesDir.mkdirs();
                     File outFile = new File(moviesDir, finalName);
                     try (FileOutputStream fos = new FileOutputStream(outFile);
-                         FileInputStream fis = new FileInputStream(pendingTempFile)) {
+                         FileInputStream fis = new FileInputStream(sourceToSave)) {
                         byte[] buf = new byte[65536];
                         int r;
                         while ((r = fis.read(buf)) != -1) {
@@ -247,6 +348,9 @@ public class MainActivity extends Activity {
                         fos.flush();
                     }
                     MediaScannerConnection.scanFile(MainActivity.this, new String[]{outFile.getAbsolutePath()}, new String[]{finalMime}, null);
+                }
+                if (remuxedMp4 != null) {
+                    try { remuxedMp4.delete(); } catch (Exception ignored) {}
                 }
 
                 try { pendingTempFile.delete(); } catch (Exception ignored) {}
