@@ -302,7 +302,7 @@ public class MainActivity extends Activity {
                 File sourceToSave = (remuxedMp4 != null && remuxedMp4.exists()) ? remuxedMp4 : pendingTempFile;
                 final long totalBytes = sourceToSave.length();
                 final String finalName = (remuxedMp4 != null)
-                        ? pendingFileName.replaceAll("\.webm$", ".mp4")
+                        ? pendingFileName.replace(".webm", ".mp4")
                         : pendingFileName;
                 final String finalMime = (remuxedMp4 != null) ? "video/mp4" : pendingMimeType;
                 final long safeDurationMs = (durationMs > 500) ? durationMs : 10000L;
