@@ -60,20 +60,24 @@ jobs:
           mkdir -p build_cli/compiled_res build_cli/gen build_cli/obj build_cli/apk_raw
 
           "$BUILD_TOOLS/aapt2" compile --dir app/src/main/res -o build_cli/compiled_res/res.zip
-          "$BUILD_TOOLS/aapt2" link             -I "$PLATFORM_JAR"             --manifest app/src/main/AndroidManifest.xml             --java build_cli/gen             --min-sdk-version 24             --target-sdk-version 34             --version-code 27             --version-name "27.0-ULTRA-EXPORT-100PCT-FIX"             -o build_cli/apk_raw/unaligned.apk             build_cli/compiled_res/res.zip             -A app/src/main/assets             --auto-add-overlay
+          "$BUILD_TOOLS/aapt2" link             -I "$PLATFORM_JAR"             --manifest app/src/main/AndroidManifest.xml             --java build_cli/gen             --min-sdk-version 24             --target-sdk-version 34             --version-code 28             --version-name "2.8.0"             -o build_cli/apk_raw/unaligned.apk             build_cli/compiled_res/res.zip             -A app/src/main/assets             --auto-add-overlay
 
           find app/src/main/java build_cli/gen -name "*.java" > build_cli/sources.txt
           javac -source 17 -target 17 -encoding UTF-8 -cp "$PLATFORM_JAR" -d build_cli/obj @build_cli/sources.txt
 
           CLASS_FILES=$(find build_cli/obj -name "*.class")
-          "$BUILD_TOOLS/d8" --lib "$PLATFORM_JAR" --min-api 24 --output build_cli/apk_raw $CLASS_FILES
+          "$BUILD_TOOLS/d8" --lib "$PLATFORM_JAR" --min-api 24 -- --release --output build_cli/apk_raw $CLASS_FILES || "$BUILD_TOOLS/d8" --lib "$PLATFORM_JAR" --min-api 24 --output build_cli/apk_raw $CLASS_FILES
 
           (cd build_cli/apk_raw && zip -q unaligned.apk classes.dex)
           "$BUILD_TOOLS/zipalign" -f -p 4 build_cli/apk_raw/unaligned.apk build_cli/aligned.apk
 
-          keytool -genkeypair -v             -keystore build_cli/debug.keystore             -storepass android             -alias androiddebugkey             -keypass android             -keyalg RSA             -keysize 2048             -validity 10000             -dname "CN=Android Debug,O=Android,C=US"
+          if [ ! -f "app/stickman_release.jks" ]; then
+            keytool -genkeypair -v               -keystore app/stickman_release.jks               -storetype PKCS12               -storepass Stickman2026Release               -alias stickman_release_key               -keypass Stickman2026Release               -keyalg RSA               -keysize 2048               -validity 10000               -dname "CN=Ziyad Qasim, OU=Animation Studio, O=Ziyad Studio, L=Taiz, ST=Taiz, C=YE"
+          fi
 
-          "$BUILD_TOOLS/apksigner" sign             --ks build_cli/debug.keystore             --ks-pass pass:android             --key-pass pass:android             --out Stickman_2D_Studio_ULTRA.apk             build_cli/aligned.apk
+          "$BUILD_TOOLS/apksigner" sign             --ks app/stickman_release.jks             --ks-key-alias stickman_release_key             --ks-pass pass:Stickman2026Release             --key-pass pass:Stickman2026Release             --v1-signing-enabled true             --v2-signing-enabled true             --v3-signing-enabled true             --out Stickman_2D_Studio_ULTRA.apk             build_cli/aligned.apk
+
+          "$BUILD_TOOLS/apksigner" verify -v Stickman_2D_Studio_ULTRA.apk
 
           ls -lh Stickman_2D_Studio_ULTRA.apk
 
