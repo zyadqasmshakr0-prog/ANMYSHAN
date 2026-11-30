@@ -1769,7 +1769,12 @@
             src.connect(g);
             g.connect(ctx.destination);
             if (dest) g.connect(dest);
-            src.start(0);
+            src.onended = () => {
+              try { src.disconnect(); } catch (e) {}
+              try { g.disconnect(); } catch (e) {}
+            };
+            const maxSfxDur = Math.min(customClip.audioBuffer.duration || 3.5, 4.0);
+            src.start(0, 0, maxSfxDur);
             return;
           } else {
             const aud = new Audio(customClip.url);
@@ -4973,7 +4978,7 @@
     // 4. SCENE & TIMELINE EXECUTION (With Open-World, Vehicles & Dual Cameras)
     // =========================================================================
     function restartScenePlayback() {
-      const startBaseX = (state.world === 'openworld' || state.world === 'city') ? CITY_CENTER_X : 540;
+      const startBaseX = (state.world === 'openworld' || state.world === 'city' || state.world === 'custom_image_world') ? CITY_CENTER_X : 540;
       const halfTeam = Math.floor(state.activeCharCount / 2);
 
       document.getElementById('floatingCharBar2D')?.classList.add('hidden');
@@ -8571,12 +8576,17 @@
           }
         }
 
+        const curEvDur = (ev && Number.isFinite(ev.duration) && ev.duration > 0.05) ? ev.duration : 4.0;
         // تحديث شريط نسبة التحميل المئوية فقط عند تغير الرقم المئوي لمنع أي ثقل أو إعادة رسم DOM أثناء تسجيل الفيديو!
         if (state.isRecordingVideo && state.timeline.length > 0) {
-          const totalDur = state.timeline.reduce((acc, item) => acc + (item.duration || 4), 0);
+          const totalDur = state.timeline.reduce((acc, item) => acc + ((item && Number.isFinite(item.duration) && item.duration > 0.05) ? item.duration : 4.0), 0);
           let elapsedBefore = 0;
-          for (let k = 0; k < state.currentEventIndex; k++) elapsedBefore += (state.timeline[k].duration || 4);
-          const pct = Math.min(99, Math.round(((elapsedBefore + state.eventElapsed) / Math.max(1, totalDur)) * 100));
+          for (let k = 0; k < state.currentEventIndex; k++) {
+            const dK = state.timeline[k] && Number.isFinite(state.timeline[k].duration) && state.timeline[k].duration > 0.05 ? state.timeline[k].duration : 4.0;
+            elapsedBefore += dK;
+          }
+          const isTailDone = (state.currentEventIndex >= state.timeline.length - 1) && (state.eventElapsed >= curEvDur);
+          const pct = isTailDone ? 100 : Math.min(99, Math.round(((elapsedBefore + Math.min(curEvDur, state.eventElapsed)) / Math.max(0.5, totalDur)) * 100));
           if (pct !== state._lastExportPct) {
             state._lastExportPct = pct;
             const expBadge = document.getElementById('galleryExportBadge');
@@ -8590,13 +8600,13 @@
           }
         }
 
-        if (state.eventElapsed >= ev.duration) {
+        if (state.eventElapsed >= curEvDur) {
           if (state.currentEventIndex < state.timeline.length - 1) {
             enterTimelineEvent(state.currentEventIndex + 1);
           } else {
-            // وصلنا لنهاية آخر لقطة في المشهد: نمنح مهلة 0.85 ثانية إضافية أثناء التسجيل لضمان حفظ آخر إطارات وآخر صوت في الفيديو بالكامل دون أي قطع!
-            if (state.isRecordingVideo && (state._exportTailElapsed || 0) < 0.85) {
-              state._exportTailElapsed = (state._exportTailElapsed || 0) + rawDt;
+            // وصلنا لنهاية آخر لقطة في المشهد: مهلة قصيرة 0.30 ثانية ثم إنهاء وحفظ الفيديو فوراً دون أي تعليق عند 99%!
+            if (state.isRecordingVideo && (state._exportTailElapsed || 0) < 0.30) {
+              state._exportTailElapsed = (state._exportTailElapsed || 0) + Math.max(0.016, rawDt || 0.016);
             } else {
               if (state._dialogueTempSplitActive) {
                 state._dialogueTempSplitActive = false;
@@ -8611,14 +8621,40 @@
               if (state.bgmLoaded && state.bgmAudio) {
                 try { state.bgmAudio.pause(); } catch (err) {}
               }
-              if (state.isRecordingVideo && state.videoRecorder && state.videoRecorder.state !== 'inactive') {
+              if (Array.isArray(state.bgmTracks)) {
+                state.bgmTracks.forEach(t => {
+                  if (t && t.audioEl) {
+                    try { t.audioEl.pause(); } catch (e) {}
+                  }
+                });
+              }
+              if (state.isRecordingVideo) {
                 state.isRecordingVideo = false;
-                try {
-                  state.videoRecorder.stop();
-                } catch (e) {}
-                const rTxt = document.getElementById('recordVideoText');
-                if (rTxt) rTxt.textContent = '📥 حفظ للمعرض (الاستوديو)';
-                document.getElementById('galleryExportBadge')?.classList.add('hidden');
+                if (state._keepAliveOsc) {
+                  try { state._keepAliveOsc.stop(); } catch (e) {}
+                  try { state._keepAliveOsc.disconnect(); } catch (e) {}
+                  state._keepAliveOsc = null;
+                }
+                if (state.videoRecorder) {
+                  try {
+                    if (state.videoRecorder.state === 'recording' || state.videoRecorder.state === 'paused') {
+                      try { state.videoRecorder.requestData(); } catch (reqErr) {}
+                      state.videoRecorder.stop();
+                    } else if (typeof state._finalizeVideoExportFn === 'function') {
+                      state._finalizeVideoExportFn();
+                    }
+                  } catch (e) {
+                    if (typeof state._finalizeVideoExportFn === 'function') {
+                      state._finalizeVideoExportFn();
+                    }
+                  }
+                  // مؤقت أمان احتياطي: إذا تأخر حدث onstop في WebView الهاتف لأكثر من 900ms بعد الوصول إلى 99%/100%، ننفذ الحفظ النهائي فوراً!
+                  setTimeout(() => {
+                    if (typeof state._finalizeVideoExportFn === 'function') {
+                      state._finalizeVideoExportFn();
+                    }
+                  }, 900);
+                }
               }
             }
           }
@@ -9127,11 +9163,7 @@
           ctx.fill();
         });
       }
-      if (state.customBgImage) {
-        try {
-          ctx.drawImage(state.customBgImage, 0, 0, w, h);
-        } catch (err) {}
-      }
+      // صورة خلفية العالم المخصصة تُرسم مرة واحدة فقط داخل renderCameraViewport بحجم مُحسّن لمنع مضاعفة الرسم أثناء التحميل
       if ((state.skyDarkenFactor || 0) > 0.01) {
         ctx.fillStyle = `rgba(2, 6, 23, ${Math.min(0.75, state.skyDarkenFactor)})`;
         ctx.fillRect(0, 0, w, h);
@@ -12242,6 +12274,7 @@
     let cachedStageCtx = null;
 
     function renderLoop(now) {
+      requestAnimationFrame(renderLoop);
       const rawFrameDt = (now - lastTime) / 1000;
       lastTime = now;
       // أثناء تسجيل الفيديو نثبت خطوة الفيزياء والأنيميشن بدقة ونمنع أي قفزات زمنية حتى يعمل الفيديو المحمل بسلاسة تامة من أول ثانية لآخر ثانية!
@@ -12249,7 +12282,9 @@
         ? Math.min(0.034, Math.max(0.014, rawFrameDt))
         : Math.min(0.045, Math.max(0.005, rawFrameDt));
 
-      updateSimulation(dt);
+      try {
+        updateSimulation(dt);
+      } catch (simErr) {}
 
       if (!cachedStageCanvas) {
         cachedStageCanvas = document.getElementById('stageCanvas');
@@ -12434,8 +12469,6 @@
 
         ctx.restore();
       }
-
-      requestAnimationFrame(renderLoop);
     }
 
     // =========================================================================
@@ -14028,7 +14061,20 @@
       state._nextAutoReadyCharSlot = 0;
 
       function applyCustomWorldFromImage(img, dataUrl, labelName) {
-        state.customBgImage = img;
+        let fastBgSource = img;
+        try {
+          const offCv = document.createElement('canvas');
+          offCv.width = 1280;
+          offCv.height = 720;
+          const offCtx = offCv.getContext('2d');
+          if (offCtx) {
+            offCtx.imageSmoothingEnabled = true;
+            offCtx.imageSmoothingQuality = 'high';
+            offCtx.drawImage(img, 0, 0, 1280, 720);
+            fastBgSource = offCv;
+          }
+        } catch (err) {}
+        state.customBgImage = fastBgSource;
         state.customBgDataUrl = dataUrl || '';
         state.manualWorldOverride = 'custom_image_world';
         state.world = 'custom_image_world';
@@ -15932,16 +15978,35 @@
                   if (infoVint && !infoVint.unknown && infoVint.val > 4 && infoVint.val < 4096) {
                     const insertPos = i + 4 + infoVint.len + infoVint.val;
                     if (insertPos <= uint8.length) {
-                      const out = new Uint8Array(uint8.length + 11);
-                      out.set(uint8.subarray(0, insertPos), 0);
-                      writeVintSameLen(out, i + 4, infoVint.len, infoVint.mask, infoVint.val + 11);
-                      out[insertPos] = 0x44;
-                      out[insertPos + 1] = 0x89;
-                      out[insertPos + 2] = 0x88;
-                      const dv = new DataView(out.buffer);
-                      dv.setFloat64(insertPos + 3, durationMs, false);
-                      out.set(uint8.subarray(insertPos), insertPos + 11);
-                      return out;
+                      const newInfoVal = infoVint.val + 11;
+                      if (infoVint.len === 1 && newInfoVal >= 127) {
+                        // إذا تجاوز حجم Info مع الـ 11 بايت حد الـ 1-byte VINT (126)، نكتبه كـ 2-byte VINT قياسي (0x4000 | newInfoVal) لمنع كتابة 0xFF!
+                        const payloadStart = i + 5;
+                        const out = new Uint8Array(uint8.length + 12);
+                        out.set(uint8.subarray(0, i + 4), 0);
+                        out[i + 4] = 0x40 | ((newInfoVal >> 8) & 0x3F);
+                        out[i + 5] = newInfoVal & 0xFF;
+                        out.set(uint8.subarray(payloadStart, insertPos), i + 6);
+                        const durPos = insertPos + 1;
+                        out[durPos] = 0x44;
+                        out[durPos + 1] = 0x89;
+                        out[durPos + 2] = 0x88;
+                        const dv = new DataView(out.buffer);
+                        dv.setFloat64(durPos + 3, durationMs, false);
+                        out.set(uint8.subarray(insertPos), durPos + 11);
+                        return out;
+                      } else {
+                        const out = new Uint8Array(uint8.length + 11);
+                        out.set(uint8.subarray(0, insertPos), 0);
+                        writeVintSameLen(out, i + 4, infoVint.len, infoVint.mask, newInfoVal);
+                        out[insertPos] = 0x44;
+                        out[insertPos + 1] = 0x89;
+                        out[insertPos + 2] = 0x88;
+                        const dv = new DataView(out.buffer);
+                        dv.setFloat64(insertPos + 3, durationMs, false);
+                        out.set(uint8.subarray(insertPos), insertPos + 11);
+                        return out;
+                      }
                     }
                   }
                   break;
@@ -16001,15 +16066,27 @@
             state.videoRecorder = new MediaRecorder(stream, recOptions);
             state.videoChunks = [];
             state._recordStartWallMs = performance.now();
+            state._exportFinalized = false;
             state.videoRecorder.ondataavailable = e => {
               if (e.data && e.data.size > 0) state.videoChunks.push(e.data);
             };
-            state.videoRecorder.onstop = async () => {
+            const finalizeRecordedVideoExport = async () => {
+              if (state._exportFinalized) return;
+              state._exportFinalized = true;
+              state.isRecordingVideo = false;
               if (state._keepAliveOsc) {
                 try { state._keepAliveOsc.stop(); } catch (e) {}
+                try { state._keepAliveOsc.disconnect(); } catch (e) {}
                 state._keepAliveOsc = null;
               }
-              const timelinePlannedSec = (state.timeline || []).reduce((acc, item) => acc + (item.duration || 4), 0);
+              if (Array.isArray(state.bgmTracks)) {
+                state.bgmTracks.forEach(t => {
+                  if (t && t.audioEl) {
+                    try { t.audioEl.pause(); } catch (e) {}
+                  }
+                });
+              }
+              const timelinePlannedSec = (state.timeline || []).reduce((acc, item) => acc + ((item && Number.isFinite(item.duration) && item.duration > 0.05) ? item.duration : 4.0), 0);
               const wallElapsedSec = Math.max(1.0, (performance.now() - (state._recordStartWallMs || performance.now())) / 1000);
               const exactSceneSec = Math.max(wallElapsedSec, state.sceneTotalElapsed || timelinePlannedSec || 4.0);
               const exactDurationMs = Math.max(1000, Math.round(exactSceneSec * 1000));
@@ -16038,7 +16115,7 @@
                   showToast('⏳ جاري حفظ الفيديو بكامل مدته في استوديو الهاتف...');
                   const startOk = window.AndroidStudioBridge.startVideoSave(fileName, cleanMime);
                   if (startOk !== false) {
-                    const CHUNK_SIZE = 256 * 1024;
+                    const CHUNK_SIZE = 512 * 1024;
                     const totalBytes = blob.size;
                     let offset = 0;
                     while (offset < totalBytes) {
@@ -16054,9 +16131,11 @@
                       });
                       window.AndroidStudioBridge.appendVideoChunk(b64Chunk);
                       offset += CHUNK_SIZE;
-                      const pct = Math.min(99, Math.round((offset / Math.max(1, totalBytes)) * 100));
+                      const pct = Math.min(100, Math.round((offset / Math.max(1, totalBytes)) * 100));
                       const recTxt = document.getElementById('recordVideoText');
                       if (recTxt) recTxt.textContent = `💾 جاري الحفظ للاستوديو ${pct}%`;
+                      const expBadge = document.getElementById('galleryExportBadge');
+                      if (expBadge) expBadge.textContent = `💾 جاري الحفظ النهائي للاستوديو: ${pct}%`;
                     }
                     if (window.AndroidStudioBridge.finishVideoSaveWithDuration) {
                       window.AndroidStudioBridge.finishVideoSaveWithDuration(exactDurationMs);
@@ -16088,17 +16167,28 @@
               }
               document.getElementById('galleryExportBadge')?.classList.add('hidden');
               document.getElementById('recordVideoText').textContent = '📥 حفظ للمعرض (الاستوديو)';
-              showToast('✅ اكتمل حفظ الفيديو فائق الدقة (1080p) مع الصوت في الاستوديو بنجاح!');
+              showToast('✅ اكتمل حفظ الفيديو فائق الدقة (1080p) مع الصوت في الاستوديو بنجاح (100%)!');
+            };
+            state._finalizeVideoExportFn = finalizeRecordedVideoExport;
+            state.videoRecorder.onstop = finalizeRecordedVideoExport;
+            state.videoRecorder.onerror = () => {
+              if (state.videoChunks && state.videoChunks.length > 0) {
+                finalizeRecordedVideoExport();
+              }
             };
 
-            // 3. Start recording FIRST with 1000ms timeslice for clean container clusters, then restart scene from 0:00
+            // 3. Start recording FIRST with 500ms timeslice so chunks flush continuously and never hang at 99%!
             state.isRecordingVideo = true;
             state._exportTailElapsed = 0;
             state._lastExportPct = -1;
             state.playbackSpeed = 1.0;
             const spdBtn = document.getElementById('btnSpeedToggle');
             if (spdBtn) spdBtn.textContent = '⚡ 1x';
-            state.videoRecorder.start();
+            try {
+              state.videoRecorder.start(500);
+            } catch (startErr) {
+              state.videoRecorder.start();
+            }
 
             // Switch to Studio tab if user was on another tab so the canvas renders every frame
             if (state.activeTab !== 'studio') {
@@ -16116,11 +16206,25 @@
           }
         } else {
           state.isRecordingVideo = false;
-          if (state.videoRecorder && state.videoRecorder.state !== 'inactive') {
-            try { state.videoRecorder.stop(); } catch (e) {}
+          if (state.videoRecorder) {
+            try {
+              if (state.videoRecorder.state === 'recording' || state.videoRecorder.state === 'paused') {
+                try { state.videoRecorder.requestData(); } catch (e) {}
+                state.videoRecorder.stop();
+              } else if (typeof state._finalizeVideoExportFn === 'function') {
+                state._finalizeVideoExportFn();
+              }
+            } catch (e) {
+              if (typeof state._finalizeVideoExportFn === 'function') {
+                state._finalizeVideoExportFn();
+              }
+            }
+            setTimeout(() => {
+              if (typeof state._finalizeVideoExportFn === 'function') {
+                state._finalizeVideoExportFn();
+              }
+            }, 900);
           }
-          document.getElementById('recordVideoText').textContent = '📥 حفظ للمعرض (الاستوديو)';
-          document.getElementById('galleryExportBadge')?.classList.add('hidden');
         }
       });
 

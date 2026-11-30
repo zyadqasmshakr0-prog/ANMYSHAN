@@ -198,13 +198,28 @@ public class MainActivity extends Activity {
         }
 
         private File tryRemuxToStandardMp4(File srcFile) {
+            if (srcFile == null || !srcFile.exists() || srcFile.length() < 128) return null;
+            // إذا كان الملف بصيغة WebM (يبدأ بـ 0x1A 0x45 0xDF 0xA3)، فقد تم حقن مدته الكاملة (0x4489) مسبقاً في JavaScript،
+            // ولا نعيد تغليفه عبر MediaMuxer MP4 حتى لا يتوقف عند 99% أو يفقد مسار صوت المؤثرات (Opus)!
+            try (FileInputStream magicFis = new FileInputStream(srcFile)) {
+                byte[] magic = new byte[4];
+                if (magicFis.read(magic) == 4) {
+                    if ((magic[0] & 0xFF) == 0x1A && (magic[1] & 0xFF) == 0x45 && (magic[2] & 0xFF) == 0xDF && (magic[3] & 0xFF) == 0xA3) {
+                        return null;
+                    }
+                }
+            } catch (Exception ignored) {}
+
             File remuxFile = new File(getCacheDir(), "remux_" + System.currentTimeMillis() + ".mp4");
             MediaExtractor extractor = new MediaExtractor();
             MediaMuxer muxer = null;
             try {
                 extractor.setDataSource(srcFile.getAbsolutePath());
                 int trackCount = extractor.getTrackCount();
-                if (trackCount <= 0) return null;
+                if (trackCount <= 0) {
+                    extractor.release();
+                    return null;
+                }
                 int videoTrackIdx = -1;
                 int audioTrackIdx = -1;
                 int muxVideoTrack = -1;
@@ -224,7 +239,14 @@ public class MainActivity extends Activity {
                         }
                         videoTrackIdx = i;
                         muxVideoTrack = muxer.addTrack(fmt);
-                    } else if (mime.startsWith("audio/") && audioTrackIdx == -1 && mime.equals("audio/mp4a-latm")) {
+                    } else if (mime.startsWith("audio/") && audioTrackIdx == -1) {
+                        if (!mime.equals("audio/mp4a-latm")) {
+                            // إذا كان الصوت Opus أو غير مدعوم في MP4 Muxer نحفظ الملف الأصلي كما هو بكامل صوته ومدته!
+                            muxer.release();
+                            extractor.release();
+                            remuxFile.delete();
+                            return null;
+                        }
                         audioTrackIdx = i;
                         muxAudioTrack = muxer.addTrack(fmt);
                     }
@@ -235,39 +257,71 @@ public class MainActivity extends Activity {
                     remuxFile.delete();
                     return null;
                 }
+
+                // تمريرة واحدة أمامية متزامنة بدون أي seekTo(0) مع فحص صارم لـ extractor.advance() ومؤقت أمان لمنع أي حلقة لا نهائية عند 99%!
+                extractor.selectTrack(videoTrackIdx);
+                if (audioTrackIdx != -1) {
+                    extractor.selectTrack(audioTrackIdx);
+                }
                 muxer.start();
-                ByteBuffer buffer = ByteBuffer.allocate(512 * 1024);
+                ByteBuffer buffer = ByteBuffer.allocate(2 * 1024 * 1024);
                 MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
 
-                int[] srcTracks = (audioTrackIdx != -1) ? new int[]{videoTrackIdx, audioTrackIdx} : new int[]{videoTrackIdx};
-                int[] dstTracks = (audioTrackIdx != -1) ? new int[]{muxVideoTrack, muxAudioTrack} : new int[]{muxVideoTrack};
+                long lastVideoPtsUs = -1;
+                long lastAudioPtsUs = -1;
+                long lastRawVideoPts = -2;
+                long lastRawAudioPts = -2;
+                int stalledCount = 0;
+                int sampleCount = 0;
+                final int maxSamples = 60000;
+                final long deadlineMs = System.currentTimeMillis() + 2200L;
 
-                for (int t = 0; t < srcTracks.length; t++) {
-                    int sTrack = srcTracks[t];
-                    int dTrack = dstTracks[t];
-                    extractor.selectTrack(sTrack);
-                    extractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC);
-                    long lastPtsUs = -1;
-                    while (true) {
-                        info.offset = 0;
-                        info.size = extractor.readSampleData(buffer, 0);
-                        if (info.size < 0) break;
-                        long pts = extractor.getSampleTime();
-                        if (pts < 0) pts = 0;
-                        if (pts <= lastPtsUs) pts = lastPtsUs + 1000;
-                        lastPtsUs = pts;
+                while (sampleCount < maxSamples) {
+                    if ((sampleCount & 63) == 0 && System.currentTimeMillis() > deadlineMs) {
+                        throw new RuntimeException("Remux time budget exceeded");
+                    }
+                    int sTrack = extractor.getSampleTrackIndex();
+                    if (sTrack < 0) break;
+                    info.offset = 0;
+                    info.size = extractor.readSampleData(buffer, 0);
+                    if (info.size <= 0) break;
+                    long rawPts = extractor.getSampleTime();
+                    int dTrack = (sTrack == videoTrackIdx) ? muxVideoTrack : ((sTrack == audioTrackIdx) ? muxAudioTrack : -1);
+                    if (dTrack != -1) {
+                        long pts = (rawPts >= 0) ? rawPts : 0;
+                        if (sTrack == videoTrackIdx) {
+                            if (rawPts == lastRawVideoPts) {
+                                stalledCount++;
+                                if (stalledCount > 3) break;
+                            } else {
+                                stalledCount = 0;
+                            }
+                            lastRawVideoPts = rawPts;
+                            if (pts <= lastVideoPtsUs) pts = lastVideoPtsUs + 1000;
+                            lastVideoPtsUs = pts;
+                        } else {
+                            if (rawPts == lastRawAudioPts) {
+                                stalledCount++;
+                                if (stalledCount > 3) break;
+                            } else {
+                                stalledCount = 0;
+                            }
+                            lastRawAudioPts = rawPts;
+                            if (pts <= lastAudioPtsUs) pts = lastAudioPtsUs + 1000;
+                            lastAudioPtsUs = pts;
+                        }
                         info.presentationTimeUs = pts;
                         info.flags = extractor.getSampleFlags();
                         muxer.writeSampleData(dTrack, buffer, info);
-                        extractor.advance();
                     }
-                    extractor.unselectTrack(sTrack);
+                    sampleCount++;
+                    if (!extractor.advance()) break;
                 }
                 muxer.stop();
                 muxer.release();
                 muxer = null;
                 extractor.release();
-                if (remuxFile.exists() && remuxFile.length() > 4096) {
+                if (sampleCount > 5 && remuxFile.exists() && remuxFile.length() > 4096) {
                     return remuxFile;
                 }
             } catch (Exception e) {
