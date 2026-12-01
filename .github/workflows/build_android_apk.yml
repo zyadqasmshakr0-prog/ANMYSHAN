@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   build-apk:
@@ -44,6 +46,7 @@ jobs:
             done
           fi
           python3 -c "import os,zlib,struct;make_png=lambda w,h:(lambda raw,chunk:bytes([137,80,78,71,13,10,26,10])+chunk(b'IHDR',struct.pack('!IIBBBBB',w,h,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(bytes(raw),9))+chunk(b'IEND',b''))([b for y in range(h) for b in ([0]+[c for x in range(w) for c in ((220,38,38,255) if (x-w/2)**2+(y-h/2)**2<=(w*0.36)**2 else (15,23,42,255))])],lambda t,d:struct.pack('!I',len(d))+t+d+struct.pack('!I',zlib.crc32(t+d)&0xffffffff));[open(f'app/src/main/res/{d}/{n}.png','wb').write(make_png(s,s)) for d,s in [('mipmap-mdpi',48),('mipmap-hdpi',72),('mipmap-xhdpi',96),('mipmap-xxhdpi',144),('mipmap-xxxhdpi',192)] for n in ('ic_launcher','ic_launcher_round') if not os.path.exists(f'app/src/main/res/{d}/{n}.png') or os.path.getsize(f'app/src/main/res/{d}/{n}.png')<64]"
+          cp -f app/src/main/res/mipmap-xxxhdpi/ic_launcher.png icon.png || true
 
       - name: Direct Fast Android SDK APK Build (Zero Maven Central 429 Rate-Limit!)
         run: |
@@ -125,3 +128,24 @@ jobs:
           name: "Stickman 2D Studio ULTRA - Android APK #${{ github.run_number }}"
           files: Stickman_2D_Studio_ULTRA.apk
           prerelease: false
+
+      - name: Publish Official App Store Download Page to GitHub Pages (gh-pages)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/gh_store_site
+          cp -f store_page.html /tmp/gh_store_site/index.html || cp -f stickman_2d_studio.html /tmp/gh_store_site/index.html
+          cp -f stickman_2d_studio.html /tmp/gh_store_site/stickman_2d_studio.html
+          cp -f Stickman_2D_Studio_ULTRA.apk /tmp/gh_store_site/Stickman_2D_Studio_ULTRA.apk
+          if [ -f "icon.png" ]; then cp -f icon.png /tmp/gh_store_site/icon.png; fi
+          touch /tmp/gh_store_site/.nojekyll
+          cd /tmp/gh_store_site
+          git init
+          git config user.name "zyadqasmshakr0-prog"
+          git config user.email "zyadqasmshakr0@gmail.com"
+          git checkout -B gh-pages
+          git add -A
+          git commit -m "Publish Official Stickman 2D Studio App Store Page & APK"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages --force
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages" -f "source[branch]=gh-pages" -f "source[path]=/" 2>/dev/null || true
